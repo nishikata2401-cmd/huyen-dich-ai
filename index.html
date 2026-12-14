@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Huyền Dịch AI - Biên Tập & Dịch Truyện Convert Chuyên Sâu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Thư viện đọc/xuất DOCX, EPUB & PDF ngay trên trình duyệt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg:#070b14;
+      --bg-grad:radial-gradient(circle at 15% 0%,rgba(236,72,153,.09),transparent 45%),radial-gradient(circle at 85% 10%,rgba(245,158,11,.08),transparent 40%);
+      --surface:#111827; --surface-2:#1e293b; --surface-glass:rgba(17,24,39,.88);
+      --text:#e2e8f0; --text-muted:#94a3b8; --accent:#f59e0b; --accent-2:#fbbf24;
+      --danger:#ef4444; --success:#10b981; --pink:#ec4899; --purple:#a855f7; --info:#38bdf8;
+      --border:rgba(148,163,184,.16); --shadow:0 10px 30px rgba(0,0,0,.35);
+      --reader-bg:#090d16; --reader-text:#e2e8f0; --reader-font:"Lora",Georgia,serif; --reader-size:18px;
+    }
+    body.theme-sepia { --reader-bg:#f4ecd8; --reader-text:#3a2e21; }
+    body.theme-light { --reader-bg:#fcfcfd; --reader-text:#1e293b; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    ::-webkit-scrollbar { width:6px; height:5px; }
+    ::-webkit-scrollbar-thumb { background:rgba(148,163,184,.25); border-radius:99px; }
+    body { margin:0; font-family:"Be Vietnam Pro",system-ui,sans-serif; background-color:var(--bg); background-image:var(--bg-grad); background-attachment:fixed; color:var(--text); min-height:100vh; padding-bottom:80px; }
+
+    #app-bg-layer { position:fixed; inset:-24px; z-index:-2; background-size:cover; background-position:center; background-repeat:no-repeat; filter:blur(var(--bg-blur,6px)); pointer-events:none; display:none; }
+    #app-bg-overlay { position:fixed; inset:0; z-index:-1; background:var(--reader-bg); opacity:var(--bg-overlay,.82); pointer-events:none; display:none; }
+    body.has-bg-image { background-image:none!important; background-color:transparent!important; }
+    body.has-bg-image #app-bg-layer, body.has-bg-image #app-bg-overlay { display:block; }
+    body.has-bg-image #view-workspace { background:transparent!important; }
+
+    #print-container { display:none; }
+    @media print {
+      body { background:#fff!important; color:#000!important; padding:0!important; }
+      body>*:not(#print-container) { display:none!important; }
+      #print-container { display:block!important; font-family:"Lora",Georgia,serif; color:#111; line-height:1.75; padding:10mm; }
+      #print-container .print-cover { text-align:center; page-break-after:always; padding-top:30%; }
+      #print-container .print-chap { page-break-before:always; }
+      #print-container h1 { font-size:26pt; margin-bottom:12pt; }
+      #print-container h2 { font-size:17pt; margin-bottom:12pt; border-bottom:1px solid #ccc; padding-bottom:6pt; }
+      #print-container p { font-size:12pt; text-indent:1.5em; margin:0 0 10pt; text-align:justify; }
+    }
+
+    .sticky-header { position:sticky; top:0; z-index:50; background:rgba(7,11,20,.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .topbar { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .topbar-left { min-width:0; flex:1; }
+    .topbar h1 { margin:0; font-size:16px; font-weight:800; background:linear-gradient(90deg,#fbbf24,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .autosave-pill { font-size:10px; color:#34d399; opacity:0; transition:opacity .3s; font-weight:500; }
+    .autosave-pill.show { opacity:1; }
+    .subbar { display:flex; gap:6px; padding:7px 12px 9px; overflow-x:auto; border-top:1px solid rgba(148,163,184,.1); background:rgba(11,16,28,.88); }
+    @media(min-width:700px){ .subbar{ justify-content:center; } }
+    .tb-btn { flex:0 0 auto; background:rgba(30,41,59,.7); border:1px solid var(--border); border-radius:11px; padding:6px 11px; color:var(--text); font-size:11.5px; font-weight:600; font-family:inherit; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+    .tb-btn:active { transform:scale(.96); border-color:var(--accent); }
+
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:60; background:rgba(7,11,20,.95); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:6px 2px env(safe-area-inset-bottom,6px); }
+    .nav-btn { flex:1; position:relative; background:none; border:none; color:var(--text-muted); font-size:10.5px; font-weight:500; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:5px 4px; }
+    .nav-btn .icon { font-size:18px; }
+    .nav-btn.active { color:var(--accent-2); font-weight:700; }
+    .nav-btn.active::before { content:""; position:absolute; top:-6px; width:26px; height:3px; border-radius:0 0 4px 4px; background:var(--accent); }
+
+    .view { display:none; padding:14px; max-width:880px; margin:0 auto; }
+    .view.active { display:block; }
+    .card { background:var(--surface-glass); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+    .card-title { font-size:15.5px; font-weight:700; margin:0 0 10px; color:#f8fafc; display:flex; align-items:center; gap:7px; }
+    label { display:block; font-size:12.5px; font-weight:600; color:var(--text-muted); margin:12px 0 6px; }
+    input[type="text"],input[type="password"],input[type="url"],input[type="number"],select,textarea { width:100%; background:#070b14; color:var(--text); border:1px solid var(--border); border-radius:11px; padding:10px 12px; font-size:14px; font-family:inherit; outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(245,158,11,.15); }
+    textarea { min-height:86px; resize:vertical; line-height:1.55; }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:11px; padding:10px 14px; font-size:13.5px; font-weight:600; font-family:inherit; cursor:pointer; transition:.15s; }
+    .btn:active { transform:scale(.97); }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-primary { background:linear-gradient(135deg,#fbbf24,#d97706); color:#070b14; width:100%; box-shadow:0 4px 14px rgba(245,158,11,.25); }
+    .btn-secondary { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+    .btn-pink { background:linear-gradient(135deg,rgba(236,72,153,.3),rgba(168,85,247,.25)); color:#fbcfe8; border:1px solid rgba(236,72,153,.5); }
+    .btn-info { background:rgba(56,189,248,.18); color:#bae6fd; border:1px solid rgba(56,189,248,.4); }
+    .btn-success { background:rgba(16,185,129,.2); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); }
+    .btn-danger { background:rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
+    .btn-sm { padding:6px 10px; font-size:12px; border-radius:9px; }
+    .btn-icon { background:rgba(30,41,59,.9); color:var(--text); padding:6px 10px; font-size:12.5px; border-radius:9px; border:1px solid var(--border); cursor:pointer; font-family:inherit; font-weight:600; }
+
+    .proj-card { background:var(--surface-glass); border:1px solid var(--border); border-left:4px solid var(--pink); border-radius:15px; padding:14px; margin-bottom:12px; cursor:pointer; box-shadow:var(--shadow); }
+    .proj-title { font-size:16px; font-weight:700; color:#fde68a; margin:0 0 5px; }
+    .badge { display:inline-block; font-size:11px; padding:3px 8px; border-radius:6px; background:rgba(245,158,11,.15); color:#fcd34d; margin-right:4px; margin-bottom:4px; font-weight:500; }
+    .badge-ok { background:rgba(16,185,129,.2); color:#6ee7b7; }
+    .badge-pink { background:rgba(236,72,153,.2); color:#fbcfe8; }
+    .badge-blue { background:rgba(56,189,248,.2); color:#bae6fd; }
+    .progress-track { height:6px; background:rgba(148,163,184,.2); border-radius:4px; overflow:hidden; margin-top:6px; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,#ec4899,#f59e0b); border-radius:4px; }
+
+    #view-workspace { padding:0; max-width:100%; background:var(--reader-bg); color:var(--reader-text); min-height:calc(100vh - 105px); }
+    .ws-container { max-width:780px; margin:0 auto; padding:18px 16px 104px; }
+    .chap-heading { font-size:21px; font-weight:800; margin:4px 0 8px; line-height:1.35; color:var(--accent); }
+    .chap-stats { font-size:12px; color:var(--text-muted); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+    .chap-body { font-family:var(--reader-font); font-size:var(--reader-size); line-height:1.88; text-align:justify; }
+    .chap-body p { margin:0 0 16px; text-indent:1.4em; }
+
+    .raw-box { background:rgba(7,11,20,.92); color:#cbd5e1; border:1px dashed rgba(56,189,248,.45); border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:13.5px; line-height:1.65; max-height:300px; overflow-y:auto; white-space:pre-wrap; }
+    .batch-panel { margin-top:24px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:16px; padding:15px; box-shadow:var(--shadow); }
+    .batch-log { margin-top:10px; text-align:left; background:#070b14; border:1px solid var(--border); border-radius:10px; padding:9px 11px; max-height:160px; overflow-y:auto; font-size:12px; line-height:1.5; }
+
+    .char-card { background:#070b14; border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-bottom:9px; }
+    .char-detail { font-size:12.5px; color:var(--text); margin:4px 0; line-height:1.45; }
+    .key-slot-row { display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+    .key-slot-tag { flex:0 0 66px; font-size:11px; font-weight:700; text-align:center; padding:7px 4px; border-radius:8px; background:#070b14; border:1px solid var(--border); color:var(--text-muted); }
+    .key-slot-tag.active-key { background:rgba(16,185,129,.18); border-color:#10b981; color:#6ee7b7; }
+    .key-slot-input { flex:1; padding:8px 10px!important; font-size:13px!important; }
+    .key-slot-st { flex:0 0 auto; font-size:11.5px; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(4px); z-index:100; display:none; align-items:flex-end; justify-content:center; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:var(--surface); color:var(--text); width:100%; max-width:740px; max-height:88vh; border-radius:22px 22px 0 0; padding:18px; overflow-y:auto; border-top:1px solid var(--border); }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; }
+    .modal-header h3 { margin:0; font-size:16px; color:var(--accent-2); }
+    .loading-box { display:none; text-align:center; padding:22px 16px; background:var(--surface); color:var(--text); border:1px solid var(--accent); border-radius:16px; margin-top:16px; }
+    .loading-box.active { display:block; }
+    .spinner { width:32px; height:32px; border:3px solid var(--surface-2); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 10px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .row { display:flex; gap:8px; align-items:center; }
+    .row>* { flex:1; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .mt-8 { margin-top:8px; } .mt-12 { margin-top:12px; } .mt-16 { margin-top:16px; }
+    .text-muted { color:var(--text-muted); font-size:12.5px; }
+    .alert { padding:10px 12px; border-radius:11px; font-size:13px; margin-bottom:12px; line-height:1.45; }
+    .alert-warn { background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.35); color:#fde68a; }
+    .alert-err { background:rgba(239,68,68,.16); border:1px solid rgba(239,68,68,.4); color:#fecaca; }
+    .alert-ok { background:rgba(16,185,129,.16); border:1px solid rgba(16,185,129,.4); color:#a7f3d0; }
+    .chap-list-row { padding:9px 8px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; }
+    .chap-list-row.current { background:rgba(245,158,11,.08); }
+  </style>
+</head>
+<body>
+  <div id="app-bg-layer"></div>
+  <div id="app-bg-overlay"></div>
+  <div id="print-container"></div>
+
+  <!-- STICKY HEADER & WORKSPACE TOOLBAR -->
+  <div class="sticky-header">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">📖 Huyền Dịch AI</h1>
+        <div class="autosave-pill" id="autosave-indicator">✓ Đã lưu tự động</div>
+      </div>
+      <button type="button" class="btn-icon" id="btn-toggle-subbar" style="display:none;" onclick="toggleWsSubbar()">🛠️ Công cụ</button>
+    </div>
+    <div class="subbar" id="ws-toolbar" style="display:none;">
+      <button type="button" class="tb-btn" onclick="openCharBibleModal()">👥 Nhân vật & Xưng hô</button>
+      <button type="button" class="tb-btn" onclick="openChaptersModal()">📑 Mục lục</button>
+      <button type="button" class="tb-btn" onclick="openSearchReplaceModal()">🔍 Tìm & Sửa từ</button>
+      <button type="button" class="tb-btn" onclick="openProjectRulesModal()">⚙️ Quy tắc dịch</button>
+      <button type="button" class="tb-btn" onclick="openExportModal()">⬇️ Xuất file</button>
+      <button type="button" class="tb-btn" onclick="openStyleModal()">Aa Giao diện</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: PROJECTS LIST -->
+  <div id="view-projects" class="view active">
+    <div id="no-key-warning" class="alert alert-warn" style="display:none;">
+      ⚠️ Bạn chưa cấu hình <b>API Key / Link AI</b>. Vào mục <b>Cài đặt ⚙️</b> để dán Key (Gemini, Groq, DeepSeek, OpenAI hoặc Colab Qwen) trước khi dịch nhé!
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(236,72,153,.13),rgba(245,158,11,.1)); border-color:rgba(236,72,153,.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:15.5px; font-weight:800; color:#fde68a;">📚 Kho Dự Án Dịch Convert</div>
+          <div class="text-muted" id="proj-summary">Biên tập sắc hiệp nón xanh • Bám sát nguyên tác • Nhất quán nhân vật</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="switchView('import')">📥 Nạp File / Truyện Mới</button>
+      </div>
+    </div>
+    <div id="projects-list"></div>
+  </div>
+
+  <!-- VIEW 2: IMPORT / APPEND CONVERT FILE -->
+  <div id="view-import" class="view">
+    <div class="card">
+      <div class="card-title">📥 Nạp File Convert Dung Lượng Lớn (TXT, DOCX, EPUB, MOBI, PDF)</div>
+      <p class="text-muted" style="margin-top:0; line-height:1.5;">
+        Hỗ trợ file truyện rất dài (tự động tách thành từng chương để dịch cuốn chiếu, không sợ quá tải). Nếu truyện quá lớn phải tách thành nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
+      </p>
+
+      <label style="margin-top:4px;">Chế độ nạp</label>
+      <select id="imp-target-project" onchange="onImportTargetChange()"></select>
+
+      <div id="imp-new-fields">
+        <label>Tên bộ truyện</label>
+        <input type="text" id="imp-title" placeholder="VD: Thiên Mệnh Chi Tử..." />
+
+        <label>Thể loại truyện (Quyết định văn phong & cách dùng từ)</label>
+        <select id="imp-genre">
+          <option value="Đô Thị / Sắc Hiệp Hiện Đại">Đô Thị / Sắc Hiệp Hiện Đại (Tổng tài, thiếu gia, phòng riêng...)</option>
+          <option value="Cổ Trang / Kiếm Hiệp / Cung Đấu">Cổ Trang / Kiếm Hiệp / Cung Đấu (Công tử, nương tử, khuê phòng...)</option>
+          <option value="Tiên Hiệp / Tu Tiên / Huyền Huyễn">Tiên Hiệp / Tu Tiên / Huyền Huyễn (Đạo hữu, bổn tọa, tiên tử, song tu...)</option>
+        </select>
+
+        <label>Cách xưng hô của Nam chính khi tự kể / tự xưng</label>
+        <select id="imp-mc-pronoun">
+          <option value="auto_ta" selected>Bản gốc Nam chính kể/xưng "ta" thì giữ nguyên "ta" (Khuyên dùng)</option>
+          <option value="always_ta">Luôn dùng "ta" cho Nam chính</option>
+          <option value="modern_toi">Hiện đại dùng "tôi / anh" (trừ khi xưng hô riêng)</option>
+        </select>
+
+        <label>Mức độ trau chuốt & miêu tả</label>
+        <select id="imp-polish-level">
+          <option value="faithful_spicy" selected>Bám sát 100% nguyên tác • Trau chuốt mượt, kích thích & giữ trọn từ tượng thanh</option>
+          <option value="faithful_clean">Bám sát nguyên tác • Trau chuốt câu văn mượt mà tự nhiên</option>
+        </select>
+      </div>
+
+      <label>Cách tách chương khi nạp file lớn</label>
+      <select id="imp-split-mode">
+        <option value="auto_heading" selected>Tự động nhận diện tiêu đề (Chương X / 第X章 / Hồi X / Chapter X)</option>
+        <option value="chunk_2200">Chia đều mỗi phần ~2.200 chữ (nếu file không có tiêu đề chương)</option>
+      </select>
+
+      <label>1. Chọn file từ máy (hoặc dán văn bản bên dưới)</label>
+      <div class="row">
+        <button type="button" class="btn btn-info" onclick="document.getElementById('imp-file-input').click()">📂 Chọn File (.TXT / .DOCX / .EPUB / .MOBI / .PDF)</button>
+        <input type="file" id="imp-file-input" accept=".txt,.md,.docx,.epub,.mobi,.prc,.pdf" multiple style="display:none;" onchange="handleImportFiles(event)" />
+      </div>
+      <div id="imp-file-status" class="text-muted mt-8">Chưa chọn file nào.</div>
+
+      <label>2. Hoặc dán trực tiếp văn bản Convert cần dịch</label>
+      <textarea id="imp-paste-text" style="min-height:130px;" placeholder="Dán 1 chương hoặc nhiều chương convert vào đây..."></textarea>
+
+      <div id="imp-error" class="alert alert-err mt-12" style="display:none;"></div>
+      <button type="button" class="btn btn-primary mt-16" id="btn-create-import" onclick="processImportAndCreate()">🚀 Tách Chương & Nạp Vào Kho Dịch</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: TRANSLATION WORKSPACE & READER -->
+  <div id="view-workspace" class="view">
+    <div class="ws-container">
+      <div id="ws-batch-banner" class="alert alert-ok" style="display:none;"></div>
+
+      <div class="chap-heading" id="ws-chap-title"></div>
+      <div class="chap-stats">
+        <span id="ws-chap-meta"></span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-raw" onclick="toggleRawPreview()">👁️ Xem bản gốc Convert</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openEditTranslatedModal()">✏️ Sửa tay</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Raw Convert Text -->
+      <div id="ws-raw-box" class="raw-box" style="display:none;"></div>
+
+      <!-- Translated Content OR Untranslated Prompt -->
+      <div id="ws-untranslated-card" class="card" style="display:none; text-align:center; padding:26px 16px;">
+        <div style="font-size:34px; margin-bottom:8px;">📝</div>
+        <div class="card-title" style="justify-content:center;">Chương này chưa được dịch mượt</div>
+        <p class="text-muted" id="ws-raw-preview-snippet" style="max-height:110px; overflow:hidden; margin-bottom:14px;"></p>
+        <button type="button" class="btn btn-primary" onclick="translateCurrentChapter()">✨ Dịch & Trau Chuốt Chương Này Ngay</button>
+      </div>
+
+      <div class="chap-body" id="ws-translated-body"></div>
+
+      <!-- Chapter Navigation -->
+      <div class="row mt-16" id="ws-nav-row">
+        <button type="button" class="btn btn-secondary" id="btn-ws-prev" onclick="goToWsChapter(currentChapIdx - 1)">⬅ Chương trước</button>
+        <button type="button" class="btn btn-secondary" id="btn-ws-next" onclick="goToWsChapter(currentChapIdx + 1)">Chương sau ➡</button>
+      </div>
+
+      <div id="ws-error" class="alert alert-err mt-12" style="display:none;"></div>
+
+      <div id="ws-loading" class="loading-box">
+        <div class="spinner"></div>
+        <div id="ws-loading-text">AI đang biên tập & trau chuốt câu chữ bám sát nguyên tác...</div>
+        <div id="ws-batch-log" class="batch-log" style="display:none;"></div>
+        <button type="button" class="btn btn-danger btn-sm mt-12" id="btn-stop-batch" style="display:none;" onclick="cancelBatchTranslate()">⏹️ Dừng sau chương này</button>
+      </div>
+
+      <!-- Action & Batch Translation Controls -->
+      <div class="batch-panel" id="ws-action-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <b style="color:var(--accent-2); font-size:14px;">⚡ Điều Khiển Dịch & Biên Tập</b>
+          <span class="text-muted" id="ws-mem-badge" style="font-size:11.5px;"></span>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="btn-translate-one" onclick="translateCurrentOrNext()">✨ Dịch Chương Tiếp Theo</button>
+          <button type="button" class="btn btn-secondary" style="flex:0 0 auto;" onclick="translateCurrentChapter(true)">🔄 Dịch Lại Chương Này</button>
+        </div>
+
+        <label style="margin-top:12px;">Dịch tự động nhiều chương liên tiếp (tự cập nhật Hồ sơ Nhân vật & Cốt truyện sau mỗi chương):</label>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
+          <button type="button" class="btn btn-info btn-sm" onclick="startBatchTranslate(3)">⚡ +3 ch</button>
+          <button type="button" class="btn btn-info btn-sm" onclick="startBatchTranslate(5)">⚡ +5 ch</button>
+          <button type="button" class="btn btn-info btn-sm" onclick="startBatchTranslate(10)">⚡ +10 ch</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="promptCustomBatchTranslate()">⚙️ Tùy chọn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: SETTINGS -->
+  <div id="view-settings" class="view">
+    <div class="card">
+      <div class="card-title">🤖 Nhà Cung Cấp AI & Kho Key</div>
+      <label style="margin-top:0;">Chọn Nền Tảng AI</label>
+      <select id="set-provider" onchange="onProviderChange()">
+        <option value="gemini">Google Gemini (Hỗ trợ 10 Key + Tự đổi Model)</option>
+        <option value="colab">Colab / Custom OpenAI-URL (Qwen, vLLM, Ollama, Ngrok...)</option>
+        <option value="deepseek">DeepSeek API (deepseek-chat — rất hợp dịch văn dài)</option>
+        <option value="groq">Groq (Qwen3, QwQ, Llama...)</option>
+        <option value="openai">OpenAI (GPT-4.1 / GPT-4o...)</option>
+      </select>
+
+      <div id="provider-baseurl-wrap" style="display:none;">
+        <label>🌐 Base URL (Link Colab / Ngrok / Cloudflare / Endpoint)</label>
+        <input type="url" id="set-base-url" placeholder="VD: https://xxxx.ngrok-free.app/v1" />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; margin-bottom:8px;">
+        <label style="margin:0;">🔑 Danh sách API Key (Tối đa 10 Key tự xoay vòng)</label>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleKeyVisibility()">👁️ Hiện/Ẩn</button>
+      </div>
+      <div id="apikey-slots-container"></div>
+
+      <details style="margin:10px 0;">
+        <summary class="btn btn-secondary btn-sm" style="width:100%;">📋 Dán nhanh nhiều Key cùng lúc (mỗi dòng 1 Key)</summary>
+        <div style="margin-top:8px;">
+          <textarea id="bulk-keys-input" style="min-height:80px; font-size:12.5px;" placeholder="Dán tối đa 10 API Key, mỗi dòng 1 key..."></textarea>
+          <button type="button" class="btn btn-info btn-sm mt-8" style="width:100%;" onclick="applyBulkKeys()">📥 Điền Vào 10 Ô</button>
+        </div>
+      </details>
+
+      <label>Chọn Model</label>
+      <select id="set-model" onchange="onModelSelectChange()"></select>
+      <div id="custom-model-wrap" style="display:none;">
+        <label>Nhập tên Model ID tùy chỉnh</label>
+        <input type="text" id="set-custom-model" placeholder="VD: Qwen/Qwen2.5-32B-Instruct..." />
+      </div>
+
+      <div id="gemini-fallback-wrap" style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="set-auto-fallback" checked style="width:auto;" />
+        <span class="text-muted" style="font-size:12px;">🔄 Tự đổi Model dự phòng khi hết quota (<code>3.8-flash</code> → <code>3.6-flash</code> → <code>3.5-flash-lite</code> → <code>4-hydrogen</code>)</span>
+      </div>
+
+      <label>Độ sáng tạo (Temperature — Dịch sát nên để 0.45–0.70: <span id="temp-val">0.65</span>)</label>
+      <input type="range" id="set-temp" min="0.2" max="1.1" step="0.05" value="0.65" style="width:100%;" oninput="document.getElementById('temp-val').textContent=this.value" />
+      <div id="settings-msg" class="alert mt-12" style="display:none;"></div>
+      <div class="row mt-16">
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+        <button type="button" class="btn btn-secondary" onclick="testAllApiKeys()">🔌 Kiểm Tra Key</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">☁️ Đồng Bộ Firebase & Sao Lưu Dữ Liệu</div>
+      <label style="margin-top:0;">Link Firebase Realtime Database (tùy chọn)</label>
+      <input type="url" id="set-cloud-url" placeholder="https://ten-du-an-default-rtdb.firebaseio.com" />
+      <div class="row mt-8">
+        <button type="button" class="btn btn-success btn-sm" onclick="saveCloudAndSync()">☁️ Lưu & Đồng Bộ</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportFullBackup()">📦 Tải Backup (.JSON)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('import-backup-file').click()">📥 Khôi Phục</button>
+        <input type="file" id="import-backup-file" accept=".json" style="display:none;" onchange="importFullBackup(event)" />
+      </div>
+      <div id="cloud-sync-msg" class="alert mt-8" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-projects" onclick="switchView('projects')"><span class="icon">📚</span><span>Dự án</span></button>
+    <button class="nav-btn" id="nav-import" onclick="switchView('import')"><span class="icon">📥</span><span>Nạp truyện</span></button>
+    <button class="nav-btn" id="nav-workspace" onclick="openLastProject()"><span class="icon">📖</span><span>Dịch & Đọc</span></button>
+    <button class="nav-btn" id="nav-settings" onclick="switchView('settings')"><span class="icon">⚙️</span><span>Cài đặt</span></button>
+  </div>
+
+  <!-- MODAL 1: CHARACTER ROSTER & CONSISTENT PRONOUNS -->
+  <div class="modal-backdrop" id="modal-chars" onclick="closeModalOnBackdrop(event,'modal-chars')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>👥 Hệ Thống Nhân Vật & Xưng Hô</h3>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-info btn-sm" id="btn-scan-proj-chars" onclick="scanProjectCharacters()">🔍 Quét NV</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openAddCharForm()">+ Thêm</button>
+          <button type="button" class="btn-icon" onclick="closeModal('modal-chars')">✕</button>
+        </div>
+      </div>
+      <p class="text-muted" style="margin-top:0; font-size:12px;">AI tự cập nhật sau mỗi chương và bám sát bảng này để xưng hô nhất quán 100%.</p>
+      <div id="char-scan-msg" class="alert" style="display:none; font-size:12px;"></div>
+
+      <div id="char-edit-form" class="card" style="display:none; background:#070b14;">
+        <div class="card-title" id="char-form-title" style="font-size:14px;">Thêm / Sửa Nhân Vật</div>
+        <input type="hidden" id="cf-index" value="-1" />
+        <div class="grid-2">
+          <div><label style="margin-top:4px;">Tên nhân vật</label><input type="text" id="cf-name" /></div>
+          <div><label style="margin-top:4px;">Giới tính</label><select id="cf-gender"><option value="Nữ">Nữ</option><option value="Nam">Nam</option><option value="Khác">Khác</option></select></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Nhóm vai vế</label><select id="cf-cat"><option value="Nam chính">👑 Nam chính</option><option value="Nam phản diện chính">😈 Nam phản diện chính</option><option value="Nữ chính">💖 Nữ chính</option><option value="Nam phụ">🧔 Nam phụ</option><option value="Nữ phụ">🌸 Nữ phụ</option></select></div>
+          <div><label>Thân phận / Vai trò</label><input type="text" id="cf-role" /></div>
+        </div>
+        <label>Cách xưng hô cố định với Nam chính & người khác</label>
+        <input type="text" id="cf-pronouns" placeholder="VD: Ta - nàng / Chàng - thiếp / Tôi - cô..." />
+        <label>Ghi chú cốt truyện & Quan hệ chéo</label>
+        <textarea id="cf-notes" style="min-height:60px;"></textarea>
+        <div class="row mt-12">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveCharForm()">💾 Lưu Nhân Vật</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('char-edit-form').style.display='none'">Hủy</button>
+        </div>
+      </div>
+
+      <label style="margin-top:4px;">📖 Tóm tắt diễn biến cốt truyện tích lũy (AI đang bám theo)</label>
+      <textarea id="proj-plot-summary" style="min-height:80px; margin-bottom:10px;" onchange="saveProjectPlotSummary()"></textarea>
+      <div id="chars-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CHAPTERS LIST -->
+  <div class="modal-backdrop" id="modal-chapters" onclick="closeModalOnBackdrop(event,'modal-chapters')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📑 Danh Sách Chương</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('modal-chapters')">✕</button>
+      </div>
+      <div id="chapters-list-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: EDIT TRANSLATED CHAPTER -->
+  <div class="modal-backdrop" id="modal-edit-chap" onclick="closeModalOnBackdrop(event,'modal-edit-chap')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ Chỉnh Sửa Bản Dịch Thủ Công</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('modal-edit-chap')">✕</button>
+      </div>
+      <label style="margin-top:0;">Tiêu đề chương</label>
+      <input type="text" id="ec-title" />
+      <label>Nội dung đã dịch</label>
+      <textarea id="ec-content" style="min-height:280px; line-height:1.7;"></textarea>
+      <div class="row mt-12">
+        <button type="button" class="btn btn-primary" onclick="saveEditedChapter()">💾 Lưu Thay Đổi</button>
+        <button type="button" class="btn btn-secondary" style="flex:0 0 auto;" onclick="closeModal('modal-edit-chap')">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SEARCH & REPLACE -->
+  <div class="modal-backdrop" id="modal-search" onclick="closeModalOnBackdrop(event,'modal-search')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔍 Tìm & Sửa Từ Toàn Bộ Truyện</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('modal-search')">✕</button>
+      </div>
+      <div class="row">
+        <input type="text" id="sr-find" placeholder="Từ cần tìm..." onkeydown="if(event.key==='Enter') runSearch();" />
+        <button type="button" class="btn btn-info" style="flex:0 0 auto;" onclick="runSearch()">🔍 Tìm</button>
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="sr-case" style="width:auto;" />
+        <span class="text-muted" style="font-size:12px;">Phân biệt chữ HOA / thường</span>
+      </div>
+      <label>Thay thế bằng từ mới</label>
+      <input type="text" id="sr-replace" placeholder="Nhập từ thay thế..." />
+      <div class="row mt-12">
+        <button type="button" class="btn btn-primary" onclick="replaceAllTranslated()">🔄 Sửa Toàn Bộ</button>
+        <button type="button" class="btn btn-success" onclick="syncProjectNow()">☁️ Đồng Bộ Ngay</button>
+      </div>
+      <div id="sr-status" class="alert mt-12" style="display:none;"></div>
+      <div id="sr-results" style="margin-top:10px; max-height:240px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PROJECT RULES & GLOSSARY -->
+  <div class="modal-backdrop" id="modal-rules" onclick="closeModalOnBackdrop(event,'modal-rules')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Quy Tắc Dịch & Thuật Ngữ Riêng</h3>
+        <button type="button" class="btn-icon" onclick="closeModal('modal-rules')">✕</button>
+      </div>
+      <label style="margin-top:0;">Thể loại</label>
+      <select id="pr-genre">
+        <option value="Đô Thị / Sắc Hiệp Hiện Đại">Đô Thị / Sắc Hiệp Hiện Đại</option>
+        <option value="Cổ Trang / Kiếm Hiệp / Cung Đấu">Cổ Trang / Kiếm Hiệp / Cung Đấu</option>
+        <option value="Tiên Hiệp / Tu Tiên / Huyền Huyễn">Tiên Hiệp / Tu Tiên / Huyền Huyễn</option>
+      </select>
+      <label>Xưng hô Nam chính</label>
+      <select id="pr-mc-pronoun">
+        <option value="auto_ta">Bản gốc xưng "ta" thì giữ "ta"</option>
+        <option value="always_ta">Luôn dùng "ta"</option>
+        <option value="modern_toi">Hiện đại dùng "tôi / anh"</option>
+      </select>
+      <label>Quy tắc bổ sung / Từ điển thuật ngữ (mỗi dòng 1 cặp, VD: Thái Huyền Tông = Thái Huyền Tông)</label>
+      <textarea id="pr-glossary" style="min-height:110px;" placeholder="VD: Lâm Phàm = Lâm Phàm&#10;Song tu = Song tu&#10;..."></textarea>
+      <button type="button" class="btn btn-primary mt-12" onclick="saveProjectRules()">💾 Lưu Quy Tắc</button>
+    </div>
+  </div>
+
+  <!-- MODAL 6: EXPORT -->
+  <div class="modal-backdrop" id="modal-export" onclick="closeModalOnBackdrop(event,'modal-export')">
+    <div class="modal">
+      <div class="modal-header"><h3>⬇️ Xuất Truyện Đã Dịch</h3><button type="button" class="btn-icon" onclick="closeModal('modal-export')">✕</button></div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-secondary" onclick="exportDocx()">📘 Word (.DOCX)</button>
+        <button type="button" class="btn btn-secondary" onclick="exportPdf()">📕 In / Lưu (.PDF)</button>
+        <button type="button" class="btn btn-secondary" onclick="exportEpub()">📗 Ebook (.EPUB)</button>
+        <button type="button" class="btn btn-secondary" onclick="exportMobi()">📙 Kindle (.MOBI)</button>
+      </div>
+      <button type="button" class="btn btn-secondary mt-8" style="width:100%;" onclick="exportTxt()">📄 Văn bản thuần (.TXT)</button>
+    </div>
+  </div>
+
+  <!-- MODAL 7: STYLE & BACKGROUND IMAGE -->
+  <div class="modal-backdrop" id="modal-style" onclick="closeModalOnBackdrop(event,'modal-style')">
+    <div class="modal">
+      <div class="modal-header"><h3>Aa Giao Diện & Ảnh Nền</h3><button type="button" class="btn-icon" onclick="closeModal('modal-style')">✕</button></div>
+      <label>Màu nền</label>
+      <div class="row"><button class="btn btn-secondary" onclick="setReaderTheme('dark')">🌙 Tối</button><button class="btn btn-secondary" onclick="setReaderTheme('sepia')">📜 Giấy sách</button><button class="btn btn-secondary" onclick="setReaderTheme('light')">☀️ Sáng</button></div>
+      <label>Cỡ chữ</label><div class="row"><button class="btn btn-secondary" onclick="changeFontSize(-2)">A-</button><button class="btn btn-secondary" onclick="changeFontSize(2)">A+</button></div>
+      <label>Kiểu chữ</label><div class="row"><button class="btn btn-secondary" onclick="setReaderFont('sans')">Hiện đại</button><button class="btn btn-secondary" onclick="setReaderFont('serif')">Tiểu thuyết</button></div>
+      <label style="margin-top:14px; color:var(--accent-2);">🖼️ Ảnh nền làm mờ bảo vệ mắt</label>
+      <div class="row">
+        <button type="button" class="btn btn-info btn-sm" onclick="document.getElementById('bg-file-input').click()">📂 Chọn Ảnh</button>
+        <button type="button" class="btn btn-danger btn-sm" style="flex:0 0 auto;" onclick="clearBgImage()">🗑️ Gỡ</button>
+        <input type="file" id="bg-file-input" accept="image/*" style="display:none;" onchange="handleBgUpload(event)" />
+      </div>
+      <div class="row mt-8">
+        <input type="text" id="bg-url-input" placeholder="Hoặc dán Link ảnh..." />
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;" onclick="applyBgUrl()">Áp dụng</button>
+      </div>
+      <label>Độ nhòe (Blur): <b id="bg-blur-val" style="color:var(--accent);">6px</b></label>
+      <input type="range" id="bg-blur-range" min="0" max="20" step="1" value="6" style="width:100%;" oninput="updateBgBlur(this.value)" />
+      <label>Độ che phủ giữ nét chữ: <b id="bg-overlay-val" style="color:var(--accent);">82%</b></label>
+      <input type="range" id="bg-overlay-range" min="40" max="95" step="1" value="82" style="width:100%;" oninput="updateBgOverlay(this.value)" />
+    </div>
+  </div>
+  <script>
+    const DEFAULT_CLOUD_DB_URL = "";
+    const MAX_API_KEYS = 10;
+
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const PROVIDER_MODELS = {
+      gemini: [
+        { v: 'gemini-3.8-flash', t: 'gemini-3.8-flash (Mới, dịch mượt)' },
+        { v: 'gemini-3.6-flash', t: 'gemini-3.6-flash (Nhanh, ổn định)' },
+        { v: 'gemini-3.5-flash-lite', t: 'gemini-3.5-flash-lite (500 lượt/ngày)' },
+        { v: 'gemini-3.1-pro-preview', t: 'gemini-3.1-pro-preview (Văn phong cực sâu)' },
+        { v: 'gemini-4-hydrogen', t: 'gemini-4-hydrogen (Gemini 4)' },
+        { v: 'custom', t: '✏️ Tự nhập mã Model khác...' }
+      ],
+      colab: [
+        { v: 'Qwen/Qwen2.5-32B-Instruct', t: 'Qwen/Qwen2.5-32B-Instruct' },
+        { v: 'Qwen/Qwen2.5-14B-Instruct', t: 'Qwen/Qwen2.5-14B-Instruct' },
+        { v: 'Qwen/Qwen3-32B', t: 'Qwen/Qwen3-32B' },
+        { v: 'qwen2.5:14b', t: 'qwen2.5:14b (Ollama)' },
+        { v: 'qwen3:32b', t: 'qwen3:32b (Ollama)' },
+        { v: 'custom', t: '✏️ Tự nhập tên Model Colab...' }
+      ],
+      deepseek: [
+        { v: 'deepseek-chat', t: 'deepseek-chat (V3 - Dịch cực hay & rẻ)' },
+        { v: 'deepseek-reasoner', t: 'deepseek-reasoner (R1)' },
+        { v: 'custom', t: '✏️ Tự nhập mã Model...' }
+      ],
+      groq: [
+        { v: 'qwen/qwen3-32b', t: 'qwen/qwen3-32b (Qwen 3 trên Groq)' },
+        { v: 'qwen-qwq-32b', t: 'qwen-qwq-32b' },
+        { v: 'llama-3.3-70b-versatile', t: 'llama-3.3-70b-versatile' },
+        { v: 'custom', t: '✏️ Tự nhập mã Model...' }
+      ],
+      openai: [
+        { v: 'gpt-4.1', t: 'gpt-4.1' },
+        { v: 'gpt-4o', t: 'gpt-4o' },
+        { v: 'gpt-4o-mini', t: 'gpt-4o-mini' },
+        { v: 'custom', t: '✏️ Tự nhập mã Model...' }
+      ]
+    };
+    const PROVIDER_DEFAULT_URLS = {
+      openai: 'https://api.openai.com/v1',
+      deepseek: 'https://api.deepseek.com/v1',
+      groq: 'https://api.groq.com/openai/v1',
+      colab: ''
+    };
+
+    // ============== 1. STORAGE (INDEXEDDB + LOCALSTORAGE + CLOUD) ==============
+    const DB = {
+      p: null,
+      open() {
+        if (this.p) return this.p;
+        this.p = new Promise((res) => {
+          try {
+            if (!window.indexedDB) return res(null);
+            const r = indexedDB.open('HuyenDichAI_DB', 1);
+            r.onupgradeneeded = (e) => { const db = e.target.result; if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); };
+            r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+          } catch (e) { res(null); }
+        });
+        return this.p;
+      },
+      async get(k) {
+        const db = await this.open(); if (!db) return null;
+        return new Promise((res) => { try { const tx = db.transaction('kv', 'readonly'), req = tx.objectStore('kv').get(k); req.onsuccess = () => res(req.result ?? null); req.onerror = () => res(null); } catch (e) { res(null); } });
+      },
+      async set(k, v) {
+        const db = await this.open(); if (!db) return false;
+        return new Promise((res) => { try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (e) { res(false); } });
+      }
+    };
+
+    let projects = [];
+    let settings = { provider: 'gemini', providerConfigs: {}, apiKey: '', apiKeys: [], activeKeyIndex: 0, autoModelFallback: true, model: 'gemini-3.8-flash', customModel: '', baseUrl: '', temperature: 0.65, theme: 'dark', fontSize: 18, fontFamily: 'serif', bgImage: '', bgBlur: 6, bgOverlay: 82, cloudUrl: DEFAULT_CLOUD_DB_URL };
+    let currentProjId = null, currentChapIdx = 0;
+    let showRawConvert = false, subbarVisible = true, keysVisible = false, batchCancelled = false;
+    let importedFileTexts = [], autosaveTimer = null, cloudTimer = null;
+
+    function flashAutoSave(txt = '✓ Đã lưu tự động') {
+      const el = document.getElementById('autosave-indicator'); if (!el) return;
+      el.textContent = txt; el.classList.add('show'); clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    async function persistAll() {
+      await DB.set('hd_projects', projects);
+      await DB.set('hd_settings', settings);
+      try { localStorage.setItem('hd_settings_ls', JSON.stringify(settings)); } catch (e) {}
+      flashAutoSave('✓ Đã lưu tự động');
+      if (getCloudUrl()) { clearTimeout(cloudTimer); cloudTimer = setTimeout(() => pushCloud(false), 1500); }
+    }
+
+    function getCloudUrl() { return (settings.cloudUrl || '').trim().replace(/\/+$/, ''); }
+    async function pushCloud(showAlert = false) {
+      const url = getCloudUrl(); if (!url) return false;
+      try {
+        const resp = await fetch(`${url}/huyendich_data.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projects, settings, updatedAt: Date.now() }) });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        flashAutoSave('☁️ Đã đồng bộ Cloud'); return true;
+      } catch (e) { if (showAlert) showCloudMsg('❌ Lỗi đồng bộ: ' + e.message, 'alert-err'); return false; }
+    }
+    async function saveCloudAndSync() {
+      settings.cloudUrl = document.getElementById('set-cloud-url').value.trim().replace(/\/+$/, '');
+      await persistAll();
+      if (!settings.cloudUrl) return showCloudMsg('Đã tắt đồng bộ Cloud (lưu trên máy).', 'alert-warn');
+      showCloudMsg('⏳ Đang đồng bộ 2 chiều...', 'alert-warn');
+      try {
+        const resp = await fetch(`${settings.cloudUrl}/huyendich_data.json`);
+        if (resp.ok) {
+          const cd = await resp.json();
+          if (cd && Array.isArray(cd.projects)) {
+            const map = new Map(); projects.forEach(p => map.set(p.id, p));
+            cd.projects.forEach(cp => {
+              const lp = map.get(cp.id);
+              if (!lp || (cp.updatedAt || 0) > (lp.updatedAt || 0)) map.set(cp.id, cp);
+            });
+            projects = Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          }
+        }
+        await persistAll();
+        if (await pushCloud(true)) { renderProjectsList(); showCloudMsg(`✅ Đồng bộ thành công (${projects.length} dự án)!`, 'alert-ok'); }
+      } catch (e) { showCloudMsg('❌ Lỗi đồng bộ: ' + e.message, 'alert-err'); }
+    }
+    function showCloudMsg(m, c) { const b = document.getElementById('cloud-sync-msg'); b.className = 'alert mt-8 ' + c; b.textContent = m; b.style.display = 'block'; }
+
+    // ============== 2. LARGE FILE EXTRACTOR (TXT, DOCX, EPUB, MOBI, PDF) ==============
+    async function extractPdfText(file, onProgress) {
+      if (typeof pdfjsLib === 'undefined') throw new Error('Cần mạng để tải PDF.js đọc file .PDF!');
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        if (onProgress && (i === 1 || i % 10 === 0 || i === pdf.numPages)) {
+          onProgress(`⏳ Đang đọc PDF "${file.name}": trang ${i}/${pdf.numPages}...`);
+        }
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        let line = '', lastY = null;
+        const pageLines = [];
+        content.items.forEach(it => {
+          if (lastY !== null && Math.abs(it.transform[5] - lastY) > 5) {
+            if (line.trim()) pageLines.push(line.trim());
+            line = '';
+          }
+          line += (line && !line.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str;
+          lastY = it.transform[5];
+        });
+        if (line.trim()) pageLines.push(line.trim());
+        pages.push(pageLines.join('\n'));
+      }
+      return pages.join('\n\n');
+    }
+
+    async function extractMobiText(file) {
+      const buf = await file.arrayBuffer(); if (buf.byteLength < 80) throw new Error('File .mobi lỗi.');
+      const view = new DataView(buf), bytes = new Uint8Array(buf), numRec = view.getUint16(76, false);
+      if (numRec < 2 || 78 + numRec * 8 > buf.byteLength) throw new Error('Cấu trúc .mobi không hợp lệ.');
+      const offsets = []; for (let i = 0; i < numRec; i++) offsets.push(view.getUint32(78 + i * 8, false)); offsets.push(buf.byteLength);
+      const r0s = offsets[0], r0e = offsets[1], comp = view.getUint16(r0s, false), recCnt = view.getUint16(r0s + 8, false), enc = view.getUint16(r0s + 12, false);
+      if (enc !== 0) throw new Error('File .mobi có khóa bản quyền (DRM).');
+      if (comp !== 1 && comp !== 2) throw new Error('File .mobi dùng nén HUFF/CDIC chưa hỗ trợ, hãy dùng .epub, .txt hoặc .pdf.');
+      let encoding = 'utf-8', extraFlags = 0;
+      if (r0e - r0s >= 32 && bytes[r0s + 16] === 0x4D && bytes[r0s + 17] === 0x4F && bytes[r0s + 18] === 0x42 && bytes[r0s + 19] === 0x49) {
+        if (view.getUint32(r0s + 28, false) === 1252) encoding = 'windows-1252';
+        if (view.getUint32(r0s + 20, false) >= 228 && r0s + 244 <= r0e) extraFlags = view.getUint32(r0s + 240, false);
+      }
+      const maxRec = Math.min(recCnt, numRec - 1), chunks = []; let tot = 0;
+      for (let i = 1; i <= maxRec; i++) {
+        const st = offsets[i]; let ed = offsets[i + 1]; if (st >= ed || ed > buf.byteLength) continue;
+        if (extraFlags > 0) {
+          for (let bit = 15; bit >= 1; bit--) if (extraFlags & (1 << bit)) { let p = ed, v = 0, sh = 0; while (p > st) { const b = bytes[--p]; v |= (b & 0x7F) << sh; sh += 7; if (b & 0x80) break; } if (v > 0 && ed - v >= st) ed -= v; }
+          if ((extraFlags & 1) && ed > st) { const mb = (bytes[ed - 1] & 3) + 1; if (ed - mb >= st) ed -= mb; }
+        }
+        const sl = bytes.subarray(st, ed);
+        let recOut;
+        if (comp === 1) recOut = sl;
+        else {
+          const out = []; let j = 0;
+          while (j < sl.length) {
+            const b = sl[j++];
+            if (b === 0 || (b >= 9 && b <= 0x7F)) out.push(b);
+            else if (b >= 1 && b <= 8) { for (let k = 0; k < b && j < sl.length; k++) out.push(sl[j++]); }
+            else if (b >= 0x80 && b <= 0xBF) { if (j >= sl.length) break; const b2 = sl[j++], code = (b << 8) | b2, dist = (code >> 3) & 0x7FF, len = (code & 7) + 3; if (dist > 0 && dist <= out.length) for (let k = 0; k < len; k++) out.push(out[out.length - dist]); }
+            else out.push(0x20, b ^ 0x80);
+          }
+          recOut = new Uint8Array(out);
+        }
+        chunks.push(recOut); tot += recOut.length;
+      }
+      const all = new Uint8Array(tot); let off = 0; chunks.forEach(c => { all.set(c, off); off += c.length; });
+      const rawHtml = new TextDecoder(encoding, { fatal: false }).decode(all);
+      const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+      doc.querySelectorAll('script,style').forEach(e => e.remove());
+      doc.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,br,li,blockquote').forEach(e => e.insertAdjacentText('afterend', '\n'));
+      return (doc.body?.textContent || rawHtml.replace(/<[^>]+>/g, ' ')).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    async function extractAnyFileText(file, onProgress) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'txt' || ext === 'md') return await file.text();
+      if (ext === 'pdf') return await extractPdfText(file, onProgress);
+      if (ext === 'mobi' || ext === 'prc') return await extractMobiText(file);
+      if (ext === 'docx') {
+        if (typeof JSZip === 'undefined') throw new Error('Cần mạng tải JSZip đọc .docx!');
+        const zip = await JSZip.loadAsync(file), xf = zip.file('word/document.xml'); if (!xf) throw new Error('File .docx không hợp lệ.');
+        const doc = new DOMParser().parseFromString(await xf.async('string'), 'application/xml');
+        return Array.from(doc.getElementsByTagName('w:p')).map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')).filter(Boolean).join('\n\n');
+      }
+      if (ext === 'epub') {
+        if (typeof JSZip === 'undefined') throw new Error('Cần mạng tải JSZip đọc .epub!');
+        const zip = await JSZip.loadAsync(file);
+        const hf = Object.keys(zip.files).filter(k => /\.(xhtml|html|htm)$/i.test(k) && !zip.files[k].dir).sort();
+        const parts = [];
+        for (let i = 0; i < hf.length; i++) {
+          if (onProgress && i % 20 === 0) onProgress(`⏳ Đang đọc EPUB "${file.name}": phần ${i + 1}/${hf.length}...`);
+          const doc = new DOMParser().parseFromString(await zip.file(hf[i]).async('string'), 'text/html'); doc.querySelectorAll('script,style').forEach(e => e.remove());
+          doc.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,br').forEach(e => e.insertAdjacentText('afterend', '\n'));
+          const t = (doc.body?.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+          if (t.length > 30) parts.push(t);
+        }
+        return parts.join('\n\n');
+      }
+      throw new Error(`Chưa hỗ trợ định dạng .${ext}`);
+    }
+
+    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0) {
+      const clean = String(rawText || '').replace(/\r/g, '').trim();
+      if (!clean) return [];
+
+      const chunkByCharLimit = (titlePrefix, bodyText, maxChars = 11000) => {
+        if (bodyText.length <= maxChars) return [{ rawTitle: titlePrefix, rawContent: bodyText }];
+        const paras = bodyText.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        const out = []; let buf = [], len = 0, part = 1;
+        paras.forEach(p => {
+          if (buf.length && len + p.length > maxChars) {
+            out.push({ rawTitle: `${titlePrefix} (Phần ${part++})`, rawContent: buf.join('\n\n') });
+            buf = [p]; len = p.length;
+          } else { buf.push(p); len += p.length; }
+        });
+        if (buf.length) out.push({ rawTitle: out.length ? `${titlePrefix} (Phần ${part})` : titlePrefix, rawContent: buf.join('\n\n') });
+        return out;
+      };
+
+      if (splitMode === 'auto_heading') {
+        const headingRx = /^(?:(?:chương|ch\.)\s*\d+.*|hồi\s*\d+.*|chapter\s*\d+.*|第\s*[0-9零一二三四五六七八九十百千万两]+\s*[章回节卷].*)$/im;
+        const lines = clean.split('\n');
+        const sections = [];
+        let curTitle = '', curBody = [];
+        lines.forEach(ln => {
+          const trimmed = ln.trim();
+          if (trimmed.length > 0 && trimmed.length <= 110 && headingRx.test(trimmed)) {
+            if (curTitle || curBody.join('').trim().length > 30) {
+              sections.push({ rawTitle: curTitle || `Chương ${baseChapCount + sections.length + 1}`, rawContent: curBody.join('\n').trim() });
+            }
+            curTitle = trimmed; curBody = [];
+          } else {
+            curBody.push(ln);
+          }
+        });
+        if (curTitle || curBody.join('').trim().length > 20) {
+          sections.push({ rawTitle: curTitle || `Chương ${baseChapCount + sections.length + 1}`, rawContent: curBody.join('\n').trim() });
+        }
+
+        const finalChaps = [];
+        if (sections.length >= 2 || (sections.length === 1 && sections[0].rawContent.length <= 15000)) {
+          sections.forEach(sec => {
+            if (!sec.rawContent.trim()) return;
+            chunkByCharLimit(sec.rawTitle, sec.rawContent, 13000).forEach(x => finalChaps.push(x));
+          });
+          return finalChaps;
+        }
+      }
+
+      // Fallback chunking every ~10,000 chars (~2,200 words)
+      const paras = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const chunks = []; let buf = [], len = 0;
+      paras.forEach(p => {
+        if (buf.length && len + p.length > 10000) {
+          chunks.push({ rawTitle: `Chương ${baseChapCount + chunks.length + 1}`, rawContent: buf.join('\n\n') });
+          buf = [p]; len = p.length;
+        } else { buf.push(p); len += p.length; }
+      });
+      if (buf.length) chunks.push({ rawTitle: `Chương ${baseChapCount + chunks.length + 1}`, rawContent: buf.join('\n\n') });
+      return chunks;
+    }
+
+    // ============== 3. IMPORT VIEW ==============
+    function populateImportProjects() {
+      const sel = document.getElementById('imp-target-project');
+      sel.innerHTML = `<option value="new">✨ Tạo Dự Án Dịch Mới</option>` +
+        projects.map(p => `<option value="${p.id}">➕ Nạp nối vào cuối: ${escapeHtml(p.title)} (${p.chapters.length} ch)</option>`).join('');
+      onImportTargetChange();
+    }
+    function onImportTargetChange() {
+      const isNew = document.getElementById('imp-target-project').value === 'new';
+      document.getElementById('imp-new-fields').style.display = isNew ? 'block' : 'none';
+    }
+    async function handleImportFiles(e) {
+      const files = Array.from(e.target.files || []), st = document.getElementById('imp-file-status');
+      if (!files.length) return;
+      importedFileTexts = [];
+      let totalWords = 0;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        st.textContent = `⏳ Đang đọc file ${i + 1}/${files.length}: ${f.name}...`;
+        try {
+          const txt = await extractAnyFileText(f, (msg) => { st.textContent = msg; });
+          if (txt.trim()) {
+            importedFileTexts.push({ name: f.name, text: txt.trim() });
+            totalWords += countWords(txt);
+          }
+        } catch (err) {
+          st.innerHTML = `<span style="color:#fca5a5;">❌ Lỗi đọc "${escapeHtml(f.name)}": ${escapeHtml(err.message)}</span>`;
+          e.target.value = ''; return;
+        }
+      }
+      if (!document.getElementById('imp-title').value.trim() && files[0]) {
+        document.getElementById('imp-title').value = files[0].name.replace(/\.[^.]+$/, '');
+      }
+      st.innerHTML = `✅ Đã nạp <b>${importedFileTexts.length} file</b> (~<b>${totalWords.toLocaleString('vi-VN')} chữ</b>). Bấm nút vàng bên dưới để tách chương!`;
+      e.target.value = '';
+    }
+
+    async function processImportAndCreate() {
+      const eb = document.getElementById('imp-error'); eb.style.display = 'none';
+      const pasted = document.getElementById('imp-paste-text').value.trim();
+      const combined = [...importedFileTexts.map(x => x.text), pasted].filter(Boolean).join('\n\n');
+      if (combined.length < 30) { eb.textContent = '❌ Hãy chọn file hoặc dán nội dung truyện cần dịch!'; eb.style.display = 'block'; return; }
+
+      const targetVal = document.getElementById('imp-target-project').value;
+      const splitMode = document.getElementById('imp-split-mode').value;
+
+      if (targetVal === 'new') {
+        const title = document.getElementById('imp-title').value.trim() || 'Truyện Convert Mới';
+        const genre = document.getElementById('imp-genre').value;
+        const mcPronoun = document.getElementById('imp-mc-pronoun').value;
+        const polishLevel = document.getElementById('imp-polish-level').value;
+        const chaps = splitRawTextIntoChapters(combined, splitMode, 0).map(c => ({
+          rawTitle: c.rawTitle, rawContent: c.rawContent,
+          translatedTitle: '', translatedContent: '', summary: '', isTranslated: false
+        }));
+        const proj = {
+          id: 'prj_' + Date.now(), title, genre, mcPronoun, polishLevel,
+          glossary: '', plotOverview: '', characters: [], chapters: chaps, updatedAt: Date.now()
+        };
+        projects.unshift(proj);
+        currentProjId = proj.id; currentChapIdx = 0;
+      } else {
+        const proj = projects.find(p => p.id === targetVal);
+        if (!proj) return;
+        const newChaps = splitRawTextIntoChapters(combined, splitMode, proj.chapters.length).map(c => ({
+          rawTitle: c.rawTitle, rawContent: c.rawContent,
+          translatedTitle: '', translatedContent: '', summary: '', isTranslated: false
+        }));
+        proj.chapters.push(...newChaps);
+        proj.updatedAt = Date.now();
+        currentProjId = proj.id;
+      }
+
+      importedFileTexts = [];
+      document.getElementById('imp-paste-text').value = '';
+      document.getElementById('imp-file-status').textContent = 'Chưa chọn file nào.';
+      await persistAll();
+      openProject(currentProjId);
+    }
+
+    // ============== 4. MULTI-AI ENGINE ==============
+    function getActiveProvider() { return settings.provider || 'gemini'; }
+    function ensureProviderConfigs() {
+      if (!settings.providerConfigs || typeof settings.providerConfigs !== 'object') settings.providerConfigs = {};
+      if (!settings.providerConfigs.gemini) {
+        let gArr = Array.isArray(settings.apiKeys) ? settings.apiKeys.map(k => String(k || '').trim()).filter(Boolean) : [];
+        if (!gArr.length && settings.apiKey) gArr = String(settings.apiKey).split(/[\n,;]+/).map(k => k.trim()).filter(Boolean);
+        settings.providerConfigs.gemini = { apiKeys: gArr.slice(0, MAX_API_KEYS), activeKeyIndex: Number(settings.activeKeyIndex || 0), model: settings.model || 'gemini-3.8-flash', customModel: settings.customModel || '', baseUrl: '' };
+      }
+      ['colab', 'deepseek', 'groq', 'openai'].forEach(p => {
+        if (!settings.providerConfigs[p]) settings.providerConfigs[p] = { apiKeys: [], activeKeyIndex: 0, model: PROVIDER_MODELS[p][0].v, customModel: '', baseUrl: PROVIDER_DEFAULT_URLS[p] || '' };
+      });
+    }
+    function normalizeKeys() {
+      ensureProviderConfigs();
+      const p = getActiveProvider(), cfg = settings.providerConfigs[p];
+      cfg.apiKeys = (Array.isArray(cfg.apiKeys) ? cfg.apiKeys : []).map(k => String(k || '').trim()).filter(Boolean).slice(0, MAX_API_KEYS);
+      if (typeof cfg.activeKeyIndex !== 'number' || cfg.activeKeyIndex < 0 || cfg.activeKeyIndex >= cfg.apiKeys.length) cfg.activeKeyIndex = 0;
+      settings.apiKeys = cfg.apiKeys; settings.apiKey = cfg.apiKeys[0] || ''; settings.activeKeyIndex = cfg.activeKeyIndex;
+      if (cfg.model) settings.model = cfg.model; settings.customModel = cfg.customModel || ''; settings.baseUrl = cfg.baseUrl || '';
+    }
+    function getKeys() { normalizeKeys(); return (getActiveProvider() === 'colab' && !settings.apiKeys.length) ? ['sk-colab-no-key'] : settings.apiKeys; }
+    function getActiveModel() { normalizeKeys(); const cfg = settings.providerConfigs[getActiveProvider()] || {}; const m = cfg.model || settings.model; return m === 'custom' ? (cfg.customModel || settings.customModel || '').trim() : m; }
+
+    function isRotatableError(status, msg) {
+      if (status === 429 || status === 403 || status === 401 || status === 503) return true;
+      return /(quota|rate\s*limit|resource_exhausted|too\s*many\s*requests|exceeded|api\s*key|api_key|expired|suspended|billing|permission)/i.test(msg || '');
+    }
+    async function safeFetch(url, options, tryNgrokHeader = false) {
+      try { return await fetch(url, options); }
+      catch (e1) {
+        if (tryNgrokHeader) { try { return await fetch(url, { ...options, headers: { ...(options.headers || {}), 'ngrok-skip-browser-warning': 'true' } }); } catch (_) {} }
+        try { await new Promise(r => setTimeout(r, 1200)); return await fetch(url, options); }
+        catch (e2) {
+          const prov = getActiveProvider().toUpperCase();
+          throw new Error(`Không thể kết nối tới ${prov}: ${e2.message}${prov === 'COLAB' ? ' (Kiểm tra link Ngrok/Cloudflare còn chạy & CORS chưa)' : ''}`);
+        }
+      }
+    }
+    function extractJson(raw) {
+      let s = String(raw || '').trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      try { return JSON.parse(s); } catch (_) {}
+      const fb = s.indexOf('{'), lb = s.lastIndexOf('}');
+      if (fb !== -1 && lb > fb) return JSON.parse(s.slice(fb, lb + 1));
+      throw new Error('AI trả về sai định dạng JSON.');
+    }
+
+    const TRANSLATE_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        translatedTitle: { type: 'STRING', description: 'Tiêu đề chương đã biên tập mượt tiếng Việt' },
+        translatedContent: { type: 'STRING', description: 'Toàn văn nội dung chương đã biên tập/dịch mượt bám sát 100% nguyên tác, không tóm tắt, dịch đủ từ tượng thanh; các đoạn cách nhau \\n\\n' },
+        chapterSummary: { type: 'STRING', description: 'Tóm tắt 2-3 câu diễn biến chương này' },
+        updatedPlotOverview: { type: 'STRING', description: 'Cập nhật ngắn gọn tóm tắt tổng thể mạch truyện đến hết chương này (3-5 câu)' },
+        touchedCharacters: {
+          type: 'ARRAY',
+          description: 'CHỈ liệt kê nhân vật MỚI xuất hiện hoặc có thay đổi vai trò/xưng hô/quan hệ trong chương này',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              name: { type: 'STRING' },
+              gender: { type: 'STRING', description: 'Nữ, Nam, hoặc Khác' },
+              castCategory: { type: 'STRING', description: '"Nam chính", "Nam phản diện chính", "Nữ chính", "Nam phụ", hoặc "Nữ phụ"' },
+              role: { type: 'STRING', description: 'Thân phận / Vai trò' },
+              pronouns: { type: 'STRING', description: 'Xưng hô cố định với Nam chính & nhân vật liên quan (VD: Ta - nàng / Anh - em)' },
+              notes: { type: 'STRING', description: 'Mối quan hệ & tình trạng hiện tại' }
+            },
+            required: ['name', 'gender', 'castCategory', 'role', 'pronouns']
+          }
+        }
+      },
+      required: ['translatedTitle', 'translatedContent', 'chapterSummary', 'updatedPlotOverview', 'touchedCharacters']
+    };
+
+    async function callSingleOpenAI({ provider, baseUrl, apiKey, model, systemPrompt, userPrompt, useJsonSchema, customSchema }) {
+      const rawBase = (baseUrl || PROVIDER_DEFAULT_URLS[provider] || '').trim().replace(/\/+$/, '');
+      if (!rawBase) throw new Error('Chưa nhập Base URL cho Colab!');
+      const url = rawBase.endsWith('/chat/completions') ? rawBase : rawBase.endsWith('/v1') ? `${rawBase}/chat/completions` : `${rawBase}/v1/chat/completions`;
+      const jsonHint = useJsonSchema ? `\n\nTRẢ VỀ DUY NHẤT JSON HỢP LỆ (không markdown, không lời dẫn): ${customSchema ? '{"characters":[{"name":"...","gender":"Nữ/Nam","castCategory":"Nam chính/Nam phản diện chính/Nữ chính/Nam phụ/Nữ phụ","role":"...","pronouns":"...","notes":"..."}],"plotOverview":"..."}' : '{"translatedTitle":"...","translatedContent":"...","chapterSummary":"...","updatedPlotOverview":"...","touchedCharacters":[{"name":"...","gender":"Nữ/Nam","castCategory":"...","role":"...","pronouns":"...","notes":"..."}]}'}` : '';
+      const msgs = [{ role: 'system', content: (systemPrompt || '') + jsonHint }, { role: 'user', content: userPrompt }];
+      const headers = { 'Content-Type': 'application/json' };
+      if (apiKey && apiKey !== 'sk-colab-no-key') headers['Authorization'] = `Bearer ${apiKey}`;
+
+      const doPost = async (withFmt) => {
+        const pl = { model, messages: msgs, temperature: Math.min(1.1, Math.max(0.2, Number(settings.temperature) || 0.65)) };
+        if (withFmt) pl.response_format = { type: 'json_object' };
+        return await safeFetch(url, { method: 'POST', headers, body: JSON.stringify(pl) }, rawBase.includes('ngrok'));
+      };
+      let resp = await doPost(useJsonSchema && provider !== 'colab');
+      if (!resp.ok && resp.status === 400 && useJsonSchema) resp = await doPost(false);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) { const msg = data?.error?.message || data?.detail || `HTTP ${resp.status}`; const err = new Error(`Lỗi ${provider.toUpperCase()}: ${msg}`); err.isRotatable = isRotatableError(resp.status, msg); throw err; }
+      let raw = (data?.choices?.[0]?.message?.content || '').trim().replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (!raw) throw new Error('API trả về nội dung trống.');
+      return useJsonSchema ? extractJson(raw) : raw;
+    }
+
+    async function callSingleGemini({ apiKey, model, systemPrompt, userPrompt, useJsonSchema, customSchema }) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const isNew = /^gemini-(3\.[5-9]|4)/i.test(model), genConfig = { maxOutputTokens: 65536 };
+      if (!isNew) genConfig.temperature = Math.min(1.0, Math.max(0.2, Number(settings.temperature) || 0.65));
+      if (/^gemini-(3|4)/i.test(model)) genConfig.thinkingConfig = { thinkingLevel: 'LOW', includeThoughts: false };
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }], generationConfig: genConfig,
+        safetySettings: [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }]
+      };
+      if (systemPrompt) body.systemInstruction = { parts: [{ text: systemPrompt }] };
+      if (useJsonSchema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = customSchema || TRANSLATE_SCHEMA; }
+      const resp = await safeFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await resp.json();
+      if (!resp.ok) { const msg = data?.error?.message || `HTTP ${resp.status}`; const err = new Error(`Lỗi Gemini (${model}): ${msg}`); err.isRotatable = isRotatableError(resp.status, msg); throw err; }
+      const cand = data?.candidates?.[0];
+      if (!cand) throw new Error(`Máy chủ Google từ chối (${data?.promptFeedback?.blockReason || 'unknown'}). Gợi ý: thử dùng Colab Qwen hoặc DeepSeek cho các đoạn 18+ nặng!`);
+      const parts = cand?.content?.parts || [], outP = parts.filter(p => !p.thought && typeof p.text === 'string');
+      const raw = (outP.length ? outP : parts).map(p => p.text || '').join('');
+      if (!raw) throw new Error(`Nội dung trống (${cand.finishReason || 'unknown'}).`);
+      return useJsonSchema ? extractJson(raw) : raw.trim();
+    }
+
+    async function callAI({ systemPrompt, userPrompt, useJsonSchema = true, customSchema = null }) {
+      const provider = getActiveProvider(), keys = getKeys();
+      if (!keys.length) throw new Error(`Chưa nhập API Key cho ${provider.toUpperCase()} trong Cài đặt!`);
+      const primaryModel = getActiveModel(); if (!primaryModel) throw new Error('Tên Model không hợp lệ.');
+      const cfg = settings.providerConfigs[provider] || {};
+      const pool = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+      const chain = (provider === 'gemini' && settings.autoModelFallback !== false) ? [primaryModel, ...pool.filter(m => m !== primaryModel)] : [primaryModel];
+      let startIdx = Number(cfg.activeKeyIndex || 0); if (startIdx < 0 || startIdx >= keys.length) startIdx = 0;
+
+      let lastErr = null;
+      for (let mIdx = 0; mIdx < chain.length; mIdx++) {
+        const curModel = chain[mIdx];
+        for (let a = 0; a < keys.length; a++) {
+          const idx = (startIdx + a) % keys.length;
+          try {
+            const res = provider === 'gemini'
+              ? await callSingleGemini({ apiKey: keys[idx], model: curModel, systemPrompt, userPrompt, useJsonSchema, customSchema })
+              : await callSingleOpenAI({ provider, baseUrl: cfg.baseUrl, apiKey: keys[idx], model: curModel, systemPrompt, userPrompt, useJsonSchema, customSchema });
+            if (idx !== cfg.activeKeyIndex) { cfg.activeKeyIndex = idx; settings.activeKeyIndex = idx; await persistAll(); renderApiKeySlots(); }
+            if (mIdx > 0) flashAutoSave(`🔄 Chuyển sang ${curModel} (Key #${idx + 1})`);
+            return res;
+          } catch (err) {
+            lastErr = err;
+            if (!err.isRotatable) throw err;
+            await new Promise(r => setTimeout(r, 1200));
+            if (a < keys.length - 1) flashAutoSave(`🔄 Key #${idx + 1} hết rate → thử Key #${((idx + 1) % keys.length) + 1}`);
+          }
+        }
+      }
+      throw new Error(`Tất cả Key/Model của ${provider.toUpperCase()} đều bị giới hạn. Chi tiết: ${lastErr?.message || ''}`);
+    }
+
+    // ============== 5. TRANSLATION PROMPT ENGINE ==============
+    function buildTranslateSystemPrompt(proj) {
+      const g = proj.genre || '';
+      let genreStyle = '';
+      if (g.includes('Đô Thị')) {
+        genreStyle = `THỂ LOẠI ĐÔ THỊ / SẮC HIỆP HIỆN ĐẠI: Dùng văn phong đô thị hiện đại sắc nét, tự nhiên (tổng tài, thiếu gia, thư ký, phu nhân, biệt thự, phòng riêng...). Nếu bối cảnh là bạn thân cùng giới hoặc kẻ thù cùng giới ở hiện đại có thể dùng "mày - tao"; TUYỆT ĐỐI KHÔNG dùng mày/tao giữa nam và nữ.`;
+      } else if (g.includes('Cổ Trang')) {
+        genreStyle = `THỂ LOẠI CỔ TRANG / KIẾM HIỆP / CUNG ĐẤU: Văn phong cổ phong mượt mà, Hán Việt tinh tế (công tử, tiểu thư, nương tử, phu quân, bổn vương, nô tỳ, khuê phòng, yếm đào...). TUYỆT ĐỐI KHÔNG dùng từ ngữ hiện đại và CẤM dùng "mày - tao".`;
+      } else {
+        genreStyle = `THỂ LOẠI TIÊN HIỆP / TU TIÊN / HUYỀN HUYỄN: Văn phong tu chân chuẩn mực (đạo hữu, tại hạ, bổn tọa, lão phu, sư tôn, sư muội, tiên tử, động phủ, song tu, nguyên âm, linh lực...). TUYỆT ĐỐI KHÔNG dùng từ ngữ hiện đại và CẤM dùng "mày - tao".`;
+      }
+
+      const mcRule = proj.mcPronoun === 'always_ta'
+        ? `XƯNG HÔ NAM CHÍNH: Luôn dùng "ta" khi Nam chính tự kể chuyện hoặc tự xưng.`
+        : proj.mcPronoun === 'modern_toi'
+        ? `XƯNG HÔ NAM CHÍNH: Dùng "tôi" hoặc "anh" cho phù hợp bối cảnh hiện đại.`
+        : `XƯNG HÔ NAM CHÍNH: Nếu trong bản convert gốc Nam chính kể chuyện hoặc tự xưng là "ta" (hoặc tại hạ/bổn tọa), BẮT BUỘC giữ nguyên xưng là "ta" (TUYỆT ĐỐI không tự ý đổi thành "tôi" hay "anh"!).`;
+
+      const spicyRule = proj.polishLevel === 'faithful_clean'
+        ? `Trau chuốt câu convert thành tiếng Việt mượt mà, tự nhiên, giữ nguyên đầy đủ mọi chi tiết của nguyên tác.`
+        : `TRAU CHUỐT GỢI CẢM & DỊCH TỪ TƯỢNG THANH:
+   - Với các đoạn miêu tả dung mạo, đường cong cơ thể nữ giới hay cảnh thân mật / quan hệ / nón xanh, hãy trau chuốt câu chữ cho thật mượt, đẹp, gợi hình và kích thích, giữ trọn vẹn sức nặng cảm xúc từ nguyên tác (tuyệt đối không tự ý cắt xén hay làm nhạt đi).
+   - BẮT BUỘC DỊCH TẤT CẢ TỪ TƯỢNG THANH (tiếng thở dốc, tiếng rên, âm thanh da thịt, tiếng bước chân, va chạm...) sang từ tượng thanh tiếng Việt tự nhiên, sống động, giàu cảm giác thay vì bỏ qua hoặc để nguyên Hán Việt cứng.`;
+
+      const glossaryBlock = proj.glossary ? `\n[TỪ ĐIỂN THUẬT NGỮ & QUY TẮC RIÊNG BẮT BUỘC]:\n${proj.glossary}\n` : '';
+      const charBlock = (proj.characters || []).length
+        ? `\n[HỆ THỐNG NHÂN VẬT & XƯNG HÔ NHẤT QUÁN ĐÃ XÁC LẬP — TUÂN THỦ 100%]:\n${proj.characters.map(c => `- ${c.name} (${c.castCategory || c.role}, ${c.gender}): Xưng hô [${c.pronouns || 'theo vai vế'}]${c.notes ? ' — ' + c.notes : ''}`).join('\n')}\n`
+        : '';
+
+      return `Bạn là bậc thầy biên tập & dịch thuật truyện mạng Trung Quốc (tác phẩm hư cấu dành cho người trưởng thành) từ bản Convert thô sang tiếng Việt mượt mà, xuất sắc.
+${genreStyle}
+
+⚠️ LUẬT THÉP BIÊN TẬP (VI PHẠM LÀ HỎNG BẢN DỊCH):
+1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc. TUYỆT ĐỐI KHÔNG tự ý tóm tắt, KHÔNG bỏ sót ý, KHÔNG tự bịa thêm tình tiết ngoài nguyên tác. Chỉ sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng", "hướng về ta cười" → "mỉm cười nhìn ta") cho thuần Việt, hay và mượt.
+2. ĐẠI TỪ NGÔI THỨ BA CHO NHÂN VẬT NỮ (TUYỆT ĐỐI): Trong toàn bộ lời kể ở ngôi thứ ba, CHỈ ĐƯỢC DÙNG "nàng" (hoặc tên riêng / chức danh) để chỉ mọi nhân vật nữ. TUYỆT ĐỐI CẤM DÙNG "bà ta", "cô ấy", "cô ta", "bà ấy".
+3. ${mcRule}
+4. ${spicyRule}
+5. ĐỒNG BỘ XƯNG HÔ: Dựa chặt vào bảng nhân vật & vai vế bên dưới để giữ xưng hô giữa các nhân vật nhất quán tuyệt đối. Nếu có nhân vật mới xuất hiện trong chương này, hãy trả về trong "touchedCharacters" để hệ thống ghi nhớ cho các chương sau.${glossaryBlock}${charBlock}`;
+    }
+
+    // ============== 6. PROJECTS & WORKSPACE ==============
+    function getProj() { return projects.find(p => p.id === currentProjId) || null; }
+
+    function renderProjectsList() {
+      const c = document.getElementById('projects-list');
+      if (!projects.length) {
+        c.innerHTML = `<div class="card" style="text-align:center; padding:34px 16px;"><div style="font-size:40px; margin-bottom:10px;">📖</div><div class="card-title" style="justify-content:center;">Chưa có dự án dịch nào</div><p class="text-muted">Bấm <b>📥 Nạp File / Truyện Mới</b> để tải lên file .TXT, .DOCX, .EPUB, .MOBI hoặc .PDF!</p></div>`;
+        return;
+      }
+      c.innerHTML = projects.map(p => {
+        const done = (p.chapters || []).filter(c => c.isTranslated).length, tot = (p.chapters || []).length;
+        const pct = tot ? Math.round((done / tot) * 100) : 0;
+        return `<div class="proj-card" onclick="openProject('${p.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div class="proj-title">${escapeHtml(p.title)}</div>
+              <div class="text-muted">${escapeHtml(p.genre)} • <b>${done}/${tot} chương đã dịch</b> • ${(p.characters || []).length} nhân vật</div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteProject('${p.id}')">🗑️</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    function openProject(id) {
+      const p = projects.find(x => x.id === id); if (!p) return;
+      currentProjId = id;
+      const firstUntrans = p.chapters.findIndex(c => !c.isTranslated);
+      currentChapIdx = firstUntrans !== -1 ? firstUntrans : Math.max(0, p.chapters.length - 1);
+      renderWorkspace(); switchView('workspace');
+    }
+
+    async function deleteProject(id) {
+      if (!confirm('Xóa dự án dịch này?')) return;
+      projects = projects.filter(p => p.id !== id);
+      if (currentProjId === id) currentProjId = null;
+      await persistAll(); renderProjectsList();
+    }
+
+    function toggleWsSubbar() {
+      subbarVisible = !subbarVisible;
+      document.getElementById('ws-toolbar').style.display = subbarVisible ? 'flex' : 'none';
+    }
+
+    function toggleRawPreview() {
+      showRawConvert = !showRawConvert;
+      document.getElementById('ws-raw-box').style.display = showRawConvert ? 'block' : 'none';
+      document.getElementById('btn-toggle-raw').textContent = showRawConvert ? '🙈 Ẩn bản gốc' : '👁️ Xem bản gốc Convert';
+    }
+
+    function renderWorkspace() {
+      const p = getProj(); if (!p) return;
+      document.getElementById('topbar-title').textContent = p.title;
+      document.getElementById('ws-error').style.display = 'none';
+      if (!p.chapters.length) return;
+      const ch = p.chapters[currentChapIdx];
+      document.getElementById('ws-chap-title').textContent = ch.translatedTitle || ch.rawTitle || `Chương ${currentChapIdx + 1}`;
+      const done = p.chapters.filter(x => x.isTranslated).length;
+      document.getElementById('ws-chap-meta').innerHTML = `${ch.isTranslated ? '<span class="badge badge-ok">✅ Đã dịch mượt</span>' : '<span class="badge">⬜ Bản gốc Convert</span>'} Chương ${currentChapIdx + 1}/${p.chapters.length} • ${countWords(ch.isTranslated ? ch.translatedContent : ch.rawContent).toLocaleString('vi-VN')} chữ`;
+      document.getElementById('ws-mem-badge').textContent = `👥 ${(p.characters || []).length} nhân vật • Đã dịch ${done}/${p.chapters.length}`;
+
+      document.getElementById('ws-raw-box').textContent = `${ch.rawTitle}\n\n${ch.rawContent}`;
+      document.getElementById('ws-raw-box').style.display = showRawConvert ? 'block' : 'none';
+
+      if (ch.isTranslated) {
+        document.getElementById('ws-untranslated-card').style.display = 'none';
+        document.getElementById('ws-translated-body').innerHTML = formatParagraphs(ch.translatedContent);
+        document.getElementById('btn-translate-one').textContent = currentChapIdx < p.chapters.length - 1 ? '⏭️ Sang & Dịch Chương Tiếp' : '✅ Đã Đến Chương Cuối';
+      } else {
+        document.getElementById('ws-translated-body').innerHTML = '';
+        document.getElementById('ws-raw-preview-snippet').textContent = ch.rawContent.slice(0, 420) + '...';
+        document.getElementById('ws-untranslated-card').style.display = 'block';
+        document.getElementById('btn-translate-one').textContent = '✨ Dịch Chương Này Ngay';
+      }
+
+      document.getElementById('btn-ws-prev').disabled = currentChapIdx === 0;
+      document.getElementById('btn-ws-next').disabled = currentChapIdx === p.chapters.length - 1;
+    }
+
+    function goToWsChapter(idx) {
+      const p = getProj(); if (!p || idx < 0 || idx >= p.chapters.length) return;
+      document.getElementById('ws-batch-banner').style.display = 'none';
+      currentChapIdx = idx; renderWorkspace(); window.scrollTo(0, 0);
+    }
+
+    function translateCurrentOrNext() {
+      const p = getProj(); if (!p) return;
+      const ch = p.chapters[currentChapIdx];
+      if (!ch.isTranslated) return translateChapterAt(currentChapIdx, false);
+      if (currentChapIdx < p.chapters.length - 1) {
+        currentChapIdx++;
+        renderWorkspace();
+        if (!p.chapters[currentChapIdx].isTranslated) translateChapterAt(currentChapIdx, false);
+        else window.scrollTo(0, 0);
+      }
+    }
+
+    function translateCurrentChapter(force = false) { translateChapterAt(currentChapIdx, force); }
+
+    async function translateChapterAt(idx, force = false, options = {}) {
+      const p = getProj(); if (!p || !p.chapters[idx]) return false;
+      const ch = p.chapters[idx];
+      if (ch.isTranslated && !force) return true;
+
+      const silent = !!options.silent;
+      const eb = document.getElementById('ws-error'), ld = document.getElementById('ws-loading'), pnl = document.getElementById('ws-action-panel');
+      if (!silent) {
+        document.getElementById('ws-batch-banner').style.display = 'none';
+        eb.style.display = 'none'; pnl.style.display = 'none'; ld.classList.add('active');
+        document.getElementById('ws-loading-text').textContent = `AI đang biên tập mượt "${ch.rawTitle}"...`;
+        ld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      try {
+        const prevSum = p.chapters.slice(Math.max(0, idx - 8), idx).filter(c => c.summary).map((c, i) => `- ${c.translatedTitle || c.rawTitle}: ${c.summary}`).join('\n');
+        const prevTail = idx > 0 && p.chapters[idx - 1].translatedContent ? p.chapters[idx - 1].translatedContent.slice(-1800) : '';
+        const sys = buildTranslateSystemPrompt(p);
+        const up = `Hãy biên tập/dịch lại chương truyện convert sau sang tiếng Việt thật mượt mà, gợi cảm và bám sát 100% nguyên tác:
+
+${p.plotOverview ? `[TÓM TẮT MẠCH TRUYỆN HIỆN TẠI]:\n${p.plotOverview}\n` : ''}${prevSum ? `[DIỄN BIẾN CÁC CHƯƠNG LIỀN TRƯỚC]:\n${prevSum}\n` : ''}${prevTail ? `[ĐOẠN KẾT CHƯƠNG TRƯỚC ĐỂ NỐI MẠCH VĂN]:\n...${prevTail}\n` : ''}
+[TIÊU ĐỀ BẢN CONVERT]: ${ch.rawTitle}
+[NỘI DUNG BẢN CONVERT CẦN DỊCH ĐẦY ĐỦ]:
+${ch.rawContent}
+
+⚠️ NHẮC LẠI:
+1. Dịch ĐỦ 100% nội dung (không bỏ đoạn, không tóm tắt).
+2. Ngôi thứ ba nhân vật nữ CHỈ dùng "nàng" (cấm bà ta/cô ấy/cô ta/bà ấy).
+3. Dịch đầy đủ các từ tượng thanh, giữ xưng hô "ta" nếu bản gốc Nam chính xưng ta.
+4. Trả về JSON đúng chuẩn gồm translatedTitle, translatedContent, chapterSummary, updatedPlotOverview, và touchedCharacters (những nhân vật mới xuất hiện hoặc thay đổi quan hệ trong chương này).`;
+
+        const res = await callAI({ systemPrompt: sys, userPrompt: up, useJsonSchema: true });
+        ch.translatedTitle = res.translatedTitle || ch.rawTitle;
+        ch.translatedContent = res.translatedContent || '';
+        ch.summary = res.chapterSummary || '';
+        ch.isTranslated = true;
+
+        if (res.updatedPlotOverview) p.plotOverview = res.updatedPlotOverview;
+
+        if (Array.isArray(res.touchedCharacters) && res.touchedCharacters.length) {
+          if (!Array.isArray(p.characters)) p.characters = [];
+          const map = new Map(p.characters.map((c, i) => [(c.name || '').trim().toLowerCase(), i]));
+          res.touchedCharacters.forEach(nc => {
+            const k = (nc.name || '').trim().toLowerCase(); if (!k) return;
+            if (map.has(k)) {
+              const idxOld = map.get(k), old = p.characters[idxOld];
+              p.characters[idxOld] = {
+                ...old,
+                gender: old.gender || nc.gender,
+                castCategory: old.castCategory || nc.castCategory,
+                role: nc.role || old.role,
+                pronouns: old.pronouns || nc.pronouns,
+                notes: nc.notes ? (old.notes && !old.notes.includes(nc.notes) ? `${old.notes}; ${nc.notes}` : nc.notes) : old.notes
+              };
+            } else {
+              p.characters.push(nc);
+              map.set(k, p.characters.length - 1);
+            }
+          });
+        }
+
+        p.updatedAt = Date.now();
+        await persistAll();
+        if (!silent) { renderWorkspace(); window.scrollTo(0, 0); }
+        return true;
+      } catch (err) {
+        eb.textContent = '❌ ' + err.message; eb.style.display = 'block';
+        if (!silent) { pnl.style.display = 'block'; eb.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return false;
+      } finally {
+        if (!silent) { ld.classList.remove('active'); pnl.style.display = 'block'; }
+      }
+    }
+
+    function cancelBatchTranslate() { batchCancelled = true; const b = document.getElementById('btn-stop-batch'); if (b) { b.disabled = true; b.textContent = '⏳ Đang đợi xong chương này...'; } }
+
+    function promptCustomBatchTranslate() {
+      const p = getProj(); if (!p) return;
+      const startDef = currentChapIdx + 1;
+      const cntStr = prompt(`Bạn muốn dịch liên tiếp bao nhiêu chương kể từ Chương ${startDef}? (tối đa 50):`, '10');
+      if (cntStr === null) return;
+      const cnt = Math.max(1, Math.min(50, parseInt(cntStr, 10) || 0));
+      if (cnt > 0) startBatchTranslate(cnt);
+    }
+
+    async function startBatchTranslate(count) {
+      const p = getProj(); if (!p) return;
+      if (!getKeys().length) return alert('Chưa cấu hình API Key / Colab trong Cài đặt!');
+      batchCancelled = false;
+
+      const startIdx = p.chapters[currentChapIdx]?.isTranslated ? Math.min(p.chapters.length - 1, currentChapIdx + 1) : currentChapIdx;
+      let targetIndices = [];
+      for (let i = startIdx; i < p.chapters.length && targetIndices.length < count; i++) {
+        if (!p.chapters[i].isTranslated) targetIndices.push(i);
+      }
+      if (!targetIndices.length) return alert('Các chương tiếp theo đã được dịch hết rồi!');
+
+      document.getElementById('ws-batch-banner').style.display = 'none';
+      document.getElementById('ws-error').style.display = 'none';
+      document.getElementById('ws-action-panel').style.display = 'none';
+      const ld = document.getElementById('ws-loading'), log = document.getElementById('ws-batch-log'), sb = document.getElementById('btn-stop-batch');
+      ld.classList.add('active'); log.style.display = 'block';
+      log.innerHTML = `<div style="color:var(--text-muted);">Đang dịch liên tiếp ${targetIndices.length} chương...</div>`;
+      sb.style.display = 'inline-flex'; sb.disabled = false; sb.textContent = '⏹️ Dừng sau chương này';
+      ld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      let doneCnt = 0;
+      const delayMs = getActiveProvider() === 'gemini' ? 6000 : 1200;
+      for (let k = 0; k < targetIndices.length; k++) {
+        if (batchCancelled) break;
+        const cIdx = targetIndices[k];
+        document.getElementById('ws-loading-text').textContent = `⚡ Đang dịch ${k + 1}/${targetIndices.length}: "${p.chapters[cIdx].rawTitle}"...`;
+        const ok = await translateChapterAt(cIdx, false, { silent: true });
+        if (!ok) break;
+        doneCnt++;
+        log.innerHTML += `<div style="color:#6ee7b7; margin-top:3px;">✓ <b>${escapeHtml(p.chapters[cIdx].translatedTitle)}</b></div>`;
+        log.scrollTop = log.scrollHeight;
+        if (k < targetIndices.length - 1 && !batchCancelled) await new Promise(r => setTimeout(r, delayMs));
+      }
+
+      ld.classList.remove('active'); log.style.display = 'none'; sb.style.display = 'none';
+      document.getElementById('ws-action-panel').style.display = 'block';
+      batchCancelled = false;
+
+      if (doneCnt > 0) {
+        currentChapIdx = targetIndices[0];
+        renderWorkspace();
+        const bn = document.getElementById('ws-batch-banner');
+        bn.innerHTML = `✅ Đã dịch mượt xong <b>${doneCnt} chương</b>! Đang mở chương đầu tiên trong loạt mới dịch.`;
+        bn.style.display = 'block';
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // ============== 7. CHARACTER ROSTER & SCANNER ==============
+    function openCharBibleModal() {
+      const p = getProj(); if (!p) return;
+      document.getElementById('char-edit-form').style.display = 'none';
+      document.getElementById('char-scan-msg').style.display = 'none';
+      document.getElementById('proj-plot-summary').value = p.plotOverview || '';
+      renderCharsList();
+      document.getElementById('modal-chars').classList.add('open');
+    }
+    async function saveProjectPlotSummary() { const p = getProj(); if (!p) return; p.plotOverview = document.getElementById('proj-plot-summary').value.trim(); await persistAll(); }
+
+    function renderCharsList() {
+      const p = getProj(); if (!p) return;
+      const list = p.characters || [], box = document.getElementById('chars-list');
+      if (!list.length) { box.innerHTML = '<div class="alert alert-warn">Chưa có nhân vật. Hãy bấm <b>🔍 Quét NV</b> hoặc dịch Chương 1 để AI tự lập danh sách!</div>'; return; }
+      const groups = { 'Nam chính': [], 'Nam phản diện chính': [], 'Nữ chính': [], 'Nam phụ': [], 'Nữ phụ': [] };
+      list.forEach((c, i) => {
+        const k = groups[c.castCategory] ? c.castCategory : (c.gender === 'Nữ' ? 'Nữ phụ' : 'Nam phụ');
+        groups[k].push({ c, i });
+      });
+      const meta = [
+        { k: 'Nam chính', title: '👑 Nam Chính', col: '#fde68a' },
+        { k: 'Nam phản diện chính', title: '😈 Nam Phản Diện Chính', col: '#fca5a5' },
+        { k: 'Nữ chính', title: '💖 Dàn Nữ Chính', col: '#f9a8d4' },
+        { k: 'Nam phụ', title: '🧔 Dàn Nam Phụ', col: '#93c5fd' },
+        { k: 'Nữ phụ', title: '🌸 Dàn Nữ Phụ', col: '#cbd5e1' }
+      ];
+      box.innerHTML = meta.filter(m => groups[m.k].length).map(m =>
+        `<div style="font-weight:700;color:${m.col};margin:12px 0 6px;font-size:13px;border-bottom:1px solid var(--border);padding-bottom:4px;">${m.title} (${groups[m.k].length})</div>` +
+        groups[m.k].map(({ c, i }) => `
+          <div class="char-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div><b style="color:#fde68a;">${escapeHtml(c.name)}</b> <span class="badge badge-blue">${escapeHtml(c.role || m.k)}</span></div>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn-icon" style="padding:2px 6px;font-size:11px;" onclick="editChar(${i})">✏️</button>
+                <button type="button" class="btn-icon" style="padding:2px 6px;font-size:11px;" onclick="deleteChar(${i})">🗑️</button>
+              </div>
+            </div>
+            <div class="char-detail" style="color:#93c5fd;"><b>Xưng hô cố định:</b> ${escapeHtml(c.pronouns || 'Chưa đặt')}</div>
+            ${c.notes ? `<div class="char-detail" style="color:var(--text-muted);">${escapeHtml(c.notes)}</div>` : ''}
+          </div>`).join('')
+      ).join('');
+    }
+
+    function openAddCharForm() {
+      document.getElementById('char-form-title').textContent = '➕ Thêm Nhân Vật';
+      document.getElementById('cf-index').value = '-1'; document.getElementById('cf-gender').value = 'Nữ'; document.getElementById('cf-cat').value = 'Nữ chính';
+      ['cf-name', 'cf-role', 'cf-pronouns', 'cf-notes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('char-edit-form').style.display = 'block';
+    }
+    function editChar(i) {
+      const p = getProj(), c = p?.characters?.[i]; if (!c) return;
+      document.getElementById('char-form-title').textContent = '✏️ Sửa Nhân Vật';
+      document.getElementById('cf-index').value = String(i);
+      document.getElementById('cf-name').value = c.name || '';
+      document.getElementById('cf-gender').value = c.gender || 'Nữ';
+      document.getElementById('cf-cat').value = c.castCategory || 'Nữ phụ';
+      document.getElementById('cf-role').value = c.role || '';
+      document.getElementById('cf-pronouns').value = c.pronouns || '';
+      document.getElementById('cf-notes').value = c.notes || '';
+      document.getElementById('char-edit-form').style.display = 'block';
+    }
+    async function saveCharForm() {
+      const p = getProj(); if (!p) return;
+      const name = document.getElementById('cf-name').value.trim(); if (!name) return alert('Nhập tên nhân vật!');
+      const obj = { name, gender: document.getElementById('cf-gender').value, castCategory: document.getElementById('cf-cat').value, role: document.getElementById('cf-role').value.trim(), pronouns: document.getElementById('cf-pronouns').value.trim(), notes: document.getElementById('cf-notes').value.trim() };
+      const idx = Number(document.getElementById('cf-index').value);
+      if (idx >= 0 && idx < p.characters.length) p.characters[idx] = obj; else p.characters.push(obj);
+      await persistAll(); document.getElementById('char-edit-form').style.display = 'none'; renderCharsList();
+    }
+    async function deleteChar(i) { const p = getProj(); if (!p || !confirm('Xóa nhân vật này?')) return; p.characters.splice(i, 1); await persistAll(); renderCharsList(); }
+
+    async function scanProjectCharacters() {
+      const p = getProj(); if (!p || !p.chapters.length) return;
+      if (!getKeys().length) return alert('Chưa cấu hình API Key / Colab!');
+      const btn = document.getElementById('btn-scan-proj-chars'), msg = document.getElementById('char-scan-msg');
+      btn.disabled = true; btn.textContent = '⏳...'; msg.className = 'alert alert-warn'; msg.style.display = 'block';
+      try {
+        const SCAN_SCHEMA = {
+          type: 'OBJECT',
+          properties: {
+            plotOverview: { type: 'STRING' },
+            characters: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, gender: { type: 'STRING' }, castCategory: { type: 'STRING' }, role: { type: 'STRING' }, pronouns: { type: 'STRING' }, notes: { type: 'STRING' } }, required: ['name', 'gender', 'castCategory', 'role', 'pronouns', 'notes'] } }
+          },
+          required: ['plotOverview', 'characters']
+        };
+        const batches = []; let cur = [], len = 0;
+        p.chapters.forEach((c, i) => {
+          const txt = c.isTranslated ? c.translatedContent : c.rawContent;
+          const snip = txt.length > 8000 ? `${txt.slice(0, 4000)}\n...\n${txt.slice(-4000)}` : txt;
+          const entry = `[Ch.${i + 1}: ${c.translatedTitle || c.rawTitle}]\n${snip}`;
+          if (cur.length && len + entry.length > 22000) { batches.push(cur); cur = [entry]; len = entry.length; }
+          else { cur.push(entry); len += entry.length; }
+        });
+        if (cur.length) batches.push(cur);
+
+        let runningChars = JSON.parse(JSON.stringify(p.characters || []));
+        let runningPlot = p.plotOverview || '';
+        for (let b = 0; b < batches.length; b++) {
+          msg.textContent = `⏳ Đang quét đợt ${b + 1}/${batches.length}...`;
+          const res = await callAI({
+            systemPrompt: `Phân tích bản thảo truyện convert/đã dịch để lập Hệ thống Nhân vật (Nam chính, Nam phản diện chính, Nữ chính, Nam phụ, Nữ phụ), cách xưng hô chuẩn giữa họ với Nam chính, và tóm tắt cốt truyện.`,
+            userPrompt: `Tóm tắt hiện tại: ${runningPlot}\nNhân vật hiện có: ${JSON.stringify(runningChars)}\n\nĐợt ${b + 1}/${batches.length}:\n${batches[b].join('\n\n')}`,
+            useJsonSchema: true, customSchema: SCAN_SCHEMA
+          });
+          if (res.plotOverview) runningPlot = res.plotOverview;
+          if (Array.isArray(res.characters)) {
+            const map = new Map(runningChars.map((x, idx) => [(x.name || '').trim().toLowerCase(), idx]));
+            res.characters.forEach(nc => {
+              const k = (nc.name || '').trim().toLowerCase(); if (!k) return;
+              if (map.has(k)) runningChars[map.get(k)] = { ...runningChars[map.get(k)], ...nc };
+              else { runningChars.push(nc); map.set(k, runningChars.length - 1); }
+            });
+          }
+          if (b < batches.length - 1 && getActiveProvider() === 'gemini') await new Promise(r => setTimeout(r, 2500));
+        }
+        p.characters = runningChars; p.plotOverview = runningPlot;
+        document.getElementById('proj-plot-summary').value = runningPlot;
+        await persistAll(); renderCharsList();
+        msg.className = 'alert alert-ok'; msg.textContent = `✅ Đã quét xong ${p.chapters.length} chương (${runningChars.length} nhân vật)!`;
+      } catch (err) { msg.className = 'alert alert-err'; msg.textContent = '❌ ' + err.message; }
+      finally { btn.disabled = false; btn.textContent = '🔍 Quét NV'; }
+    }
+
+    // ============== 8. CHAPTERS, EDIT, SEARCH & RULES MODALS ==============
+    function openChaptersModal() {
+      const p = getProj(); if (!p) return;
+      document.getElementById('chapters-list-body').innerHTML = p.chapters.map((c, i) => `
+        <div class="chap-list-row ${i === currentChapIdx ? 'current' : ''}">
+          <div style="flex:1; cursor:pointer;" onclick="goToWsChapter(${i}); closeModal('modal-chapters');">
+            ${c.isTranslated ? '✅' : '⬜'} <b>${escapeHtml(c.translatedTitle || c.rawTitle)}</b>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="deleteWsChapter(${i})">🗑️</button>
+        </div>`).join('');
+      document.getElementById('modal-chapters').classList.add('open');
+    }
+    async function deleteWsChapter(idx) {
+      const p = getProj(); if (!p || !p.chapters[idx]) return;
+      if (!confirm(`Xóa "${p.chapters[idx].translatedTitle || p.chapters[idx].rawTitle}"?`)) return;
+      p.chapters.splice(idx, 1);
+      if (currentChapIdx >= p.chapters.length) currentChapIdx = Math.max(0, p.chapters.length - 1);
+      await persistAll(); openChaptersModal(); renderWorkspace();
+    }
+
+    function openEditTranslatedModal() {
+      const p = getProj(), ch = p?.chapters?.[currentChapIdx]; if (!ch) return;
+      document.getElementById('ec-title').value = ch.translatedTitle || ch.rawTitle || '';
+      document.getElementById('ec-content').value = ch.translatedContent || ch.rawContent || '';
+      document.getElementById('modal-edit-chap').classList.add('open');
+    }
+    async function saveEditedChapter() {
+      const p = getProj(), ch = p?.chapters?.[currentChapIdx]; if (!ch) return;
+      ch.translatedTitle = document.getElementById('ec-title').value.trim();
+      ch.translatedContent = document.getElementById('ec-content').value;
+      ch.isTranslated = true; p.updatedAt = Date.now();
+      await persistAll(); closeModal('modal-edit-chap'); renderWorkspace();
+    }
+
+    function openSearchReplaceModal() {
+      if (!getProj()) return;
+      document.getElementById('sr-status').style.display = 'none';
+      document.getElementById('sr-results').innerHTML = '';
+      document.getElementById('modal-search').classList.add('open');
+    }
+    function getSearchRx() {
+      const q = document.getElementById('sr-find').value; if (!q) return null;
+      return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), document.getElementById('sr-case').checked ? 'g' : 'gi');
+    }
+    function runSearch() {
+      const p = getProj(), rx = getSearchRx(), st = document.getElementById('sr-status'), res = document.getElementById('sr-results');
+      if (!p || !rx) { st.className = 'alert mt-12 alert-warn'; st.textContent = 'Nhập từ cần tìm!'; st.style.display = 'block'; return; }
+      let tot = 0, hits = [];
+      p.chapters.forEach((c, i) => {
+        const txt = c.isTranslated ? `${c.translatedTitle}\n${c.translatedContent}` : `${c.rawTitle}\n${c.rawContent}`;
+        const m = txt.match(rx); if (!m || !m.length) return;
+        tot += m.length; rx.lastIndex = 0; const ex = rx.exec(txt), pos = ex ? ex.index : 0;
+        const snip = txt.slice(Math.max(0, pos - 40), Math.min(txt.length, pos + 100));
+        hits.push(`<div class="char-card" style="cursor:pointer;" onclick="goToWsChapter(${i}); closeModal('modal-search');"><b>${escapeHtml(c.translatedTitle || c.rawTitle)}</b> <span class="badge">${m.length}</span><div class="text-muted" style="font-size:12px;">...${escapeHtml(snip)}...</div></div>`);
+      });
+      st.className = 'alert mt-12 ' + (tot ? 'alert-ok' : 'alert-warn');
+      st.textContent = tot ? `Tìm thấy ${tot} kết quả trong ${hits.length} chương.` : 'Không tìm thấy.';
+      st.style.display = 'block'; res.innerHTML = hits.join('');
+    }
+    async function replaceAllTranslated() {
+      const p = getProj(), rx = getSearchRx(), rep = document.getElementById('sr-replace').value, st = document.getElementById('sr-status');
+      if (!p || !rx) return alert('Nhập từ cần tìm!');
+      let cnt = 0;
+      const count = s => (String(s || '').match(rx) || []).length;
+      p.chapters.forEach(c => { if (c.isTranslated) cnt += count(c.translatedTitle) + count(c.translatedContent) + count(c.summary); });
+      (p.characters || []).forEach(c => { cnt += count(c.name) + count(c.pronouns) + count(c.notes); });
+      cnt += count(p.plotOverview);
+      if (!cnt) { st.className = 'alert mt-12 alert-warn'; st.textContent = 'Không có vị trí nào khớp trong bản đã dịch.'; st.style.display = 'block'; return; }
+      if (!confirm(`Thay thế ${cnt} vị trí thành "${rep}"?`)) return;
+      const doRep = s => String(s || '').replace(rx, () => rep);
+      p.chapters.forEach(c => { if (c.isTranslated) { c.translatedTitle = doRep(c.translatedTitle); c.translatedContent = doRep(c.translatedContent); c.summary = doRep(c.summary); } });
+      (p.characters || []).forEach(c => { c.name = doRep(c.name); c.pronouns = doRep(c.pronouns); c.notes = doRep(c.notes); });
+      p.plotOverview = doRep(p.plotOverview); p.updatedAt = Date.now();
+      await persistAll(); renderWorkspace(); runSearch();
+      st.className = 'alert mt-12 alert-ok'; st.textContent = `✅ Đã sửa xong ${cnt} vị trí!`; st.style.display = 'block';
+    }
+    async function syncProjectNow() {
+      await persistAll();
+      const ok = getCloudUrl() ? await pushCloud(false) : true;
+      const st = document.getElementById('sr-status');
+      st.className = 'alert mt-12 ' + (ok ? 'alert-ok' : 'alert-err');
+      st.textContent = getCloudUrl() ? (ok ? '✅ Đã đồng bộ lên Cloud!' : '❌ Lỗi đồng bộ Cloud.') : '✅ Đã lưu trên máy!';
+      st.style.display = 'block';
+    }
+
+    function openProjectRulesModal() {
+      const p = getProj(); if (!p) return;
+      document.getElementById('pr-genre').value = p.genre;
+      document.getElementById('pr-mc-pronoun').value = p.mcPronoun || 'auto_ta';
+      document.getElementById('pr-glossary').value = p.glossary || '';
+      document.getElementById('modal-rules').classList.add('open');
+    }
+    async function saveProjectRules() {
+      const p = getProj(); if (!p) return;
+      p.genre = document.getElementById('pr-genre').value;
+      p.mcPronoun = document.getElementById('pr-mc-pronoun').value;
+      p.glossary = document.getElementById('pr-glossary').value.trim();
+      await persistAll(); closeModal('modal-rules');
+    }
+
+    // ============== 9. EXPORTERS ==============
+    function safeFilename(n) { return (n || 'truyen').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80) || 'truyen'; }
+    function dlBlob(blob, fn) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(u); }, 1000); }
+    function escapeXml(s) { return String(s || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
+    function getExportChapters(p) { return p.chapters.map((c, i) => ({ title: c.translatedTitle || c.rawTitle || `Chương ${i + 1}`, content: c.isTranslated ? c.translatedContent : c.rawContent })); }
+
+    function exportTxt() {
+      const p = getProj(); if (!p) return;
+      let t = `${p.title.toUpperCase()}\n${p.genre}\n${'='.repeat(40)}\n\n`;
+      getExportChapters(p).forEach(c => { t += `${c.title}\n\n${c.content}\n\n${'-'.repeat(30)}\n\n`; });
+      dlBlob(new Blob([t], { type: 'text/plain;charset=utf-8' }), `${safeFilename(p.title)}.txt`); closeModal('modal-export');
+    }
+    function exportPdf() {
+      const p = getProj(); if (!p) return;
+      const chaps = getExportChapters(p);
+      let h = `<div class="print-cover"><h1>${escapeHtml(p.title)}</h1><p style="text-align:center;text-indent:0;">${escapeHtml(p.genre)} • ${chaps.length} chương</p></div>`;
+      chaps.forEach(c => { h += `<div class="print-chap"><h2>${escapeHtml(c.title)}</h2>${formatParagraphs(c.content)}</div>`; });
+      document.getElementById('print-container').innerHTML = h; closeModal('modal-export'); setTimeout(() => window.print(), 250);
+    }
+    async function exportDocx() {
+      const p = getProj(); if (!p) return; if (typeof JSZip === 'undefined') return alert('Cần mạng tải JSZip!');
+      const z = new JSZip();
+      z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+      z.folder('_rels').file('.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+      let bx = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="44"/></w:rPr><w:t>${escapeXml(p.title)}</w:t></w:r></w:p><w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+      getExportChapters(p).forEach((c, i) => { if (i > 0) bx += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`; bx += `<w:p><w:pPr><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>${escapeXml(c.title)}</w:t></w:r></w:p>`; String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(para => { bx += `<w:p><w:pPr><w:spacing w:after="140" w:line="320" w:lineRule="auto"/><w:ind w:firstLine="420"/></w:pPr><w:r><w:rPr><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">${escapeXml(para)}</w:t></w:r></w:p>`; }); });
+      z.folder('word').file('document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bx}<w:sectPr/></w:body></w:document>`);
+      dlBlob(await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), `${safeFilename(p.title)}.docx`); closeModal('modal-export');
+    }
+    async function exportEpub() {
+      const p = getProj(); if (!p) return; if (typeof JSZip === 'undefined') return alert('Cần mạng tải JSZip!');
+      const z = new JSZip(); z.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+      z.folder('META-INF').file('container.xml', `<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`);
+      const oe = z.folder('OEBPS'); oe.file('style.css', `body{font-family:Georgia,serif;line-height:1.7;margin:5%;}h2{text-align:center;}p{text-indent:1.4em;margin:0 0 .8em;text-align:justify;}`);
+      const uid = 'urn:uuid:' + p.id; let man = `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="style.css" media-type="text/css"/>`, sp = '', np = '';
+      getExportChapters(p).forEach((c, i) => { const n = i + 1, fn = `c_${n}.xhtml`; man += `<item id="c_${n}" href="${fn}" media-type="application/xhtml+xml"/>`; sp += `<itemref idref="c_${n}"/>`; np += `<navPoint id="np_${n}" playOrder="${n}"><navLabel><text>${escapeXml(c.title)}</text></navLabel><content src="${fn}"/></navPoint>`; const ps = String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${escapeXml(x)}</p>`).join(''); oe.file(fn, `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>${escapeXml(c.title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>${escapeXml(c.title)}</h2>${ps}</body></html>`); });
+      oe.file('toc.ncx', `<?xml version="1.0" encoding="UTF-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${uid}"/></head><docTitle><text>${escapeXml(p.title)}</text></docTitle><navMap>${np}</navMap></ncx>`);
+      oe.file('content.opf', `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="BookId" version="2.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${escapeXml(p.title)}</dc:title><dc:creator>Huyền Dịch AI</dc:creator><dc:language>vi</dc:language><dc:identifier id="BookId">${uid}</dc:identifier></metadata><manifest>${man}</manifest><spine toc="ncx">${sp}</spine></package>`);
+      dlBlob(await z.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' }), `${safeFilename(p.title)}.epub`); closeModal('modal-export');
+    }
+    function exportMobi() {
+      const p = getProj(); if (!p) return;
+      let html = `<html><head><meta charset="utf-8"/><title>${escapeXml(p.title)}</title></head><body><h1>${escapeXml(p.title)}</h1><mbp:pagebreak/>`;
+      getExportChapters(p).forEach((c, i) => { if (i > 0) html += `<mbp:pagebreak/>`; html += `<h2>${escapeXml(c.title)}</h2>`; String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => { html += `<p>${escapeXml(x)}</p>`; }); }); html += `</body></html>`;
+      const enc = new TextEncoder(), hb = enc.encode(html), tb = enc.encode(p.title || 'Truyen'), chunks = []; let pos = 0;
+      while (pos < hb.length) { let ed = Math.min(pos + 4096, hb.length); if (ed < hb.length) while (ed > pos && (hb[ed] & 0xC0) === 0x80) ed--; chunks.push(hb.subarray(pos, ed)); pos = ed; }
+      const fno = 248, r0l = ((fno + tb.length + 2) + 3) & ~3, r0 = new Uint8Array(r0l), v = new DataView(r0.buffer);
+      v.setUint16(0, 1, false); v.setUint32(4, hb.length, false); v.setUint16(8, chunks.length, false); v.setUint16(10, 4096, false); r0.set([0x4D, 0x4F, 0x42, 0x49], 16);
+      v.setUint32(20, 232, false); v.setUint32(24, 2, false); v.setUint32(28, 65001, false); v.setUint32(32, Date.now() >>> 0, false); v.setUint32(36, 6, false);
+      for (let o = 40; o <= 80; o += 4) v.setUint32(o, 0xFFFFFFFF, false); v.setUint32(84, fno, false); v.setUint32(88, tb.length, false); v.setUint32(92, 0x042A, false);
+      v.setUint32(104, 6, false); v.setUint32(108, 0xFFFFFFFF, false); v.setUint32(164, 0xFFFFFFFF, false); v.setUint32(168, 0xFFFFFFFF, false);
+      v.setUint16(192, 1, false); v.setUint16(194, chunks.length, false); v.setUint32(196, 1, false); v.setUint32(200, 0xFFFFFFFF, false); v.setUint32(204, 1, false); v.setUint32(208, 0xFFFFFFFF, false); v.setUint32(212, 1, false); v.setUint32(224, 0xFFFFFFFF, false); v.setUint32(232, 0xFFFFFFFF, false); v.setUint32(236, 0xFFFFFFFF, false); v.setUint32(244, 0xFFFFFFFF, false);
+      r0.set(tb, fno); const recs = [r0, ...chunks], nr = recs.length, hl = 78 + nr * 8 + 2; let tl = hl; recs.forEach(r => tl += r.length);
+      const out = new Uint8Array(tl), ov = new DataView(out.buffer), an = safeFilename(p.title).replace(/[^\x20-\x7E]/g, '_').slice(0, 31) || 'HuyenDichAI';
+      for (let i = 0; i < an.length; i++) out[i] = an.charCodeAt(i);
+      const pt = Math.floor(Date.now() / 1000) + 2082844800; ov.setUint32(36, pt >>> 0, false); ov.setUint32(40, pt >>> 0, false);
+      out.set([0x42, 0x4F, 0x4F, 0x4B], 60); out.set([0x4D, 0x4F, 0x42, 0x49], 64); ov.setUint16(76, nr, false);
+      let off = hl; recs.forEach((r, i) => { const eo = 78 + i * 8; ov.setUint32(eo, off, false); ov.setUint32(eo + 4, (i * 2) & 0xFFFFFF, false); out.set(r, off); off += r.length; });
+      dlBlob(new Blob([out], { type: 'application/x-mobipocket-ebook' }), `${safeFilename(p.title)}.mobi`); closeModal('modal-export');
+    }
+
+    // ============== 10. SETTINGS, STYLE & INIT ==============
+    function exportFullBackup() { dlBlob(new Blob([JSON.stringify({ version: 1, projects, settings: { ...settings, apiKey: '', apiKeys: [], providerConfigs: {} } }, null, 2)], { type: 'application/json' }), `HuyenDichAI_Backup_${new Date().toISOString().slice(0, 10)}.json`); }
+    function importFullBackup(e) {
+      const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const d = JSON.parse(r.result); if (!Array.isArray(d.projects)) throw new Error('File không hợp lệ!');
+          projects = d.projects; await persistAll(); renderProjectsList(); alert('✅ Khôi phục xong!');
+        } catch (err) { alert('❌ ' + err.message); } e.target.value = '';
+      }; r.readAsText(f);
+    }
+
+    function applyAppearance() {
+      document.body.classList.remove('theme-sepia', 'theme-light');
+      if (settings.theme === 'sepia') document.body.classList.add('theme-sepia');
+      if (settings.theme === 'light') document.body.classList.add('theme-light');
+      document.documentElement.style.setProperty('--reader-size', (settings.fontSize || 18) + 'px');
+      document.documentElement.style.setProperty('--reader-font', settings.fontFamily === 'sans' ? '"Be Vietnam Pro",system-ui,sans-serif' : '"Lora",Georgia,serif');
+      document.documentElement.style.setProperty('--bg-blur', (settings.bgBlur ?? 6) + 'px');
+      document.documentElement.style.setProperty('--bg-overlay', ((settings.bgOverlay ?? 82) / 100).toFixed(2));
+      const bg = document.getElementById('app-bg-layer');
+      if (settings.bgImage && bg) { bg.style.backgroundImage = `url("${settings.bgImage.replace(/"/g, '\\"')}")`; document.body.classList.add('has-bg-image'); }
+      else if (bg) { bg.style.backgroundImage = ''; document.body.classList.remove('has-bg-image'); }
+      const br = document.getElementById('bg-blur-range'), bv = document.getElementById('bg-blur-val'), or = document.getElementById('bg-overlay-range'), ov = document.getElementById('bg-overlay-val'), ui = document.getElementById('bg-url-input');
+      if (br) br.value = settings.bgBlur ?? 6; if (bv) bv.textContent = (settings.bgBlur ?? 6) + 'px';
+      if (or) or.value = settings.bgOverlay ?? 82; if (ov) ov.textContent = (settings.bgOverlay ?? 82) + '%';
+      if (ui) ui.value = (settings.bgImage && !settings.bgImage.startsWith('data:')) ? settings.bgImage : '';
+    }
+    function setReaderTheme(t) { settings.theme = t; persistAll(); applyAppearance(); }
+    function changeFontSize(d) { settings.fontSize = Math.min(28, Math.max(14, (settings.fontSize || 18) + d)); persistAll(); applyAppearance(); }
+    function setReaderFont(f) { settings.fontFamily = f; persistAll(); applyAppearance(); }
+    function updateBgBlur(v) { settings.bgBlur = Number(v); applyAppearance(); persistAll(); }
+    function updateBgOverlay(v) { settings.bgOverlay = Number(v); applyAppearance(); persistAll(); }
+    function applyBgUrl() { settings.bgImage = document.getElementById('bg-url-input').value.trim(); persistAll(); applyAppearance(); }
+    function clearBgImage() { settings.bgImage = ''; persistAll(); applyAppearance(); }
+    function handleBgUpload(e) {
+      const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          settings.bgImage = cv.toDataURL('image/jpeg', 0.78); persistAll(); applyAppearance();
+        }; img.src = r.result;
+      }; r.readAsDataURL(f); e.target.value = '';
+    }
+
+    function syncProviderUI() {
+      normalizeKeys();
+      const p = getActiveProvider(), cfg = settings.providerConfigs[p];
+      document.getElementById('provider-baseurl-wrap').style.display = p === 'gemini' ? 'none' : 'block';
+      document.getElementById('gemini-fallback-wrap').style.display = p === 'gemini' ? 'flex' : 'none';
+      document.getElementById('set-base-url').value = cfg.baseUrl || PROVIDER_DEFAULT_URLS[p] || '';
+      const ms = document.getElementById('set-model'), opts = PROVIDER_MODELS[p] || PROVIDER_MODELS.colab;
+      ms.innerHTML = opts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
+      const has = opts.some(o => o.v === cfg.model); ms.value = has ? cfg.model : 'custom';
+      document.getElementById('set-custom-model').value = (!has && cfg.model && cfg.model !== 'custom') ? cfg.model : (cfg.customModel || '');
+      onModelSelectChange(); renderApiKeySlots();
+    }
+    function onProviderChange() { settings.provider = document.getElementById('set-provider').value; syncProviderUI(); }
+    function renderApiKeySlots() {
+      const c = document.getElementById('apikey-slots-container'); if (!c) return;
+      const p = getActiveProvider(), cfg = settings.providerConfigs?.[p] || { apiKeys: [], activeKeyIndex: 0 }, keys = cfg.apiKeys || [];
+      let h = '';
+      for (let i = 0; i < MAX_API_KEYS; i++) {
+        const val = keys[i] || '', act = val && i === cfg.activeKeyIndex;
+        h += `<div class="key-slot-row"><span class="key-slot-tag ${act ? 'active-key' : ''}" id="kb-${i}">${act ? '🟢 ' : ''}Key #${i + 1}</span><input type="${keysVisible ? 'text' : 'password'}" class="key-slot-input" id="sk-${i}" value="${escapeHtml(val)}" placeholder="${p === 'colab' ? 'Key Colab (có thể để trống)...' : 'API Key #' + (i + 1)}" /><span class="key-slot-st text-muted" id="ks-${i}"></span></div>`;
+      }
+      c.innerHTML = h;
+    }
+    function toggleKeyVisibility() { keysVisible = !keysVisible; for (let i = 0; i < MAX_API_KEYS; i++) { const e = document.getElementById('sk-' + i); if (e) e.type = keysVisible ? 'text' : 'password'; } }
+    function applyBulkKeys() {
+      const list = document.getElementById('bulk-keys-input').value.split(/[\n,;]+/).map(k => k.trim()).filter(Boolean).slice(0, MAX_API_KEYS);
+      for (let i = 0; i < MAX_API_KEYS; i++) { const e = document.getElementById('sk-' + i); if (e) e.value = list[i] || ''; }
+      document.getElementById('bulk-keys-input').value = ''; saveSettings();
+    }
+    function onModelSelectChange() { document.getElementById('custom-model-wrap').style.display = document.getElementById('set-model').value === 'custom' ? 'block' : 'none'; }
+    async function saveSettings() {
+      ensureProviderConfigs();
+      const p = document.getElementById('set-provider').value; settings.provider = p;
+      const cfg = settings.providerConfigs[p], arr = [];
+      for (let i = 0; i < MAX_API_KEYS; i++) { const e = document.getElementById('sk-' + i); if (e && e.value.trim()) arr.push(e.value.trim()); }
+      cfg.apiKeys = arr; if (cfg.activeKeyIndex >= arr.length) cfg.activeKeyIndex = 0;
+      cfg.baseUrl = document.getElementById('set-base-url').value.trim();
+      cfg.model = document.getElementById('set-model').value;
+      cfg.customModel = document.getElementById('set-custom-model').value.trim();
+      settings.autoModelFallback = document.getElementById('set-auto-fallback').checked;
+      settings.temperature = parseFloat(document.getElementById('set-temp').value);
+      normalizeKeys(); await persistAll(); renderApiKeySlots();
+      showSettingsMsg(`✅ Đã lưu cấu hình ${p.toUpperCase()} (${arr.length} Key)!`, 'alert-ok'); checkNoKeyBanner();
+    }
+    async function testAllApiKeys() {
+      await saveSettings();
+      const p = getActiveProvider(), keys = getKeys(), model = getActiveModel(), cfg = settings.providerConfigs[p];
+      if (!keys.length) return showSettingsMsg('❌ Chưa nhập Key!', 'alert-err');
+      showSettingsMsg(`⏳ Đang kiểm tra ${keys.length} Key (${model})...`, 'alert-warn');
+      let okCnt = 0, firstOk = -1;
+      for (let i = 0; i < keys.length; i++) {
+        const st = document.getElementById('ks-' + i); if (st) st.innerHTML = '⏳';
+        try {
+          if (p === 'gemini') await callSingleGemini({ apiKey: keys[i], model, userPrompt: 'OK', useJsonSchema: false });
+          else await callSingleOpenAI({ provider: p, baseUrl: cfg.baseUrl, apiKey: keys[i], model, userPrompt: 'OK', useJsonSchema: false });
+          if (st) st.innerHTML = '<b style="color:#34d399;">✅</b>';
+          if (firstOk === -1) firstOk = i; okCnt++;
+        } catch (e) { if (st) st.innerHTML = e.isRotatable ? '⚠️' : '❌'; }
+      }
+      if (firstOk !== -1) { cfg.activeKeyIndex = firstOk; settings.activeKeyIndex = firstOk; await persistAll(); renderApiKeySlots(); showSettingsMsg(`✅ Kết nối thành công (${okCnt}/${keys.length} Key OK)!`, 'alert-ok'); }
+      else showSettingsMsg('❌ Không kết nối được (kiểm tra lại Key / URL / Model).', 'alert-err');
+    }
+    function showSettingsMsg(m, c) { const b = document.getElementById('settings-msg'); b.className = 'alert mt-12 ' + c; b.textContent = m; b.style.display = 'block'; }
+    function checkNoKeyBanner() { const p = getActiveProvider(), ok = p === 'colab' ? !!(settings.baseUrl || '').trim() : getKeys().length > 0; document.getElementById('no-key-warning').style.display = ok ? 'none' : 'block'; }
+
+    function switchView(v) {
+      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.getElementById('nav-' + v)?.classList.add('active');
+      const tb = document.getElementById('ws-toolbar'), btn = document.getElementById('btn-toggle-subbar'), title = document.getElementById('topbar-title');
+      if (v === 'workspace') {
+        const p = getProj();
+        btn.style.display = 'inline-flex'; tb.style.display = subbarVisible ? 'flex' : 'none';
+        title.textContent = p ? p.title : 'Dịch & Đọc';
+      } else {
+        btn.style.display = 'none'; tb.style.display = 'none';
+        title.textContent = v === 'import' ? '📥 Nạp Truyện Convert' : v === 'settings' ? '⚙️ Cài Đặt AI' : '📖 Huyền Dịch AI';
+      }
+      if (v === 'projects') { renderProjectsList(); checkNoKeyBanner(); }
+      if (v === 'import') populateImportProjects();
+      if (v === 'settings') syncProviderUI();
+      window.scrollTo(0, 0);
+    }
+    function openLastProject() { if (currentProjId && getProj()) { renderWorkspace(); switchView('workspace'); } else if (projects.length) openProject(projects[0].id); else switchView('import'); }
+    function openStyleModal() { document.getElementById('modal-style').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function countWords(s) { return String(s || '').trim().split(/\s+/).filter(Boolean).length; }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function formatParagraphs(t) { return String(t || '').split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join(''); }
+
+    async function initApp() {
+      const savedProjs = await DB.get('hd_projects');
+      if (Array.isArray(savedProjs)) projects = savedProjs;
+      let savedSet = await DB.get('hd_settings');
+      if (!savedSet) { try { savedSet = JSON.parse(localStorage.getItem('hd_settings_ls') || 'null'); } catch (e) {} }
+      if (savedSet) settings = Object.assign({}, settings, savedSet);
+      normalizeKeys();
+      document.getElementById('set-provider').value = getActiveProvider();
+      document.getElementById('set-auto-fallback').checked = settings.autoModelFallback !== false;
+      document.getElementById('set-temp').value = settings.temperature ?? 0.65;
+      document.getElementById('temp-val').textContent = settings.temperature ?? 0.65;
+      document.getElementById('set-cloud-url').value = settings.cloudUrl || '';
+      syncProviderUI(); applyAppearance(); renderProjectsList(); checkNoKeyBanner();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
