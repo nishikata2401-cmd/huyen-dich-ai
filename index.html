@@ -6,11 +6,10 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Huyền Dịch AI - Biên Tập & Dịch Truyện Convert Chuyên Sâu</title>
+  <title>Huyền Dịch AI v1.1 - Biên Tập & Dịch Truyện Convert Chuyên Sâu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <!-- Thư viện đọc/xuất DOCX, EPUB & PDF ngay trên trình duyệt -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -41,7 +40,7 @@
       body { background:#fff!important; color:#000!important; padding:0!important; }
       body>*:not(#print-container) { display:none!important; }
       #print-container { display:block!important; font-family:"Lora",Georgia,serif; color:#111; line-height:1.75; padding:10mm; }
-      #print-container .print-cover { text-align:center; page-break-after:always; padding-top:30%; }
+      #print-container .print-cover { text-align:center; page-break-after:always; padding-top:18%; }
       #print-container .print-chap { page-break-before:always; }
       #print-container h1 { font-size:26pt; margin-bottom:12pt; }
       #print-container h2 { font-size:17pt; margin-bottom:12pt; border-bottom:1px solid #ccc; padding-bottom:6pt; }
@@ -164,7 +163,7 @@
   <!-- VIEW 1: PROJECTS LIST -->
   <div id="view-projects" class="view active">
     <div id="no-key-warning" class="alert alert-warn" style="display:none;">
-      ⚠️ Bạn chưa cấu hình <b>API Key / Link AI</b>. Vào mục <b>Cài đặt ⚙️</b> để dán Key (Gemini, Groq, DeepSeek, OpenAI hoặc Colab Qwen) trước khi dịch nhé!
+      ⚠️ Bạn chưa cấu hình <b>API Key / Link AI</b>. Vào mục <b>Cài đặt ⚙️</b> để dán Key (Gemini, Colab Qwen, DeepSeek, Groq, OpenAI) trước khi dịch nhé!
     </div>
     <div class="card" style="background:linear-gradient(135deg,rgba(236,72,153,.13),rgba(245,158,11,.1)); border-color:rgba(236,72,153,.3);">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -183,7 +182,7 @@
     <div class="card">
       <div class="card-title">📥 Nạp File Convert Dung Lượng Lớn (TXT, DOCX, EPUB, MOBI, PDF)</div>
       <p class="text-muted" style="margin-top:0; line-height:1.5;">
-        Hỗ trợ file truyện rất dài (tự động tách thành từng chương để dịch cuốn chiếu, không sợ quá tải). Nếu truyện quá lớn phải tách thành nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
+        Hỗ trợ file truyện rất dài (tự động tách các chương dài trên 3.000–4.000 từ thành phần <code>(1)</code>, <code>(2)</code>...). Nếu tách nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
       </p>
 
       <label style="margin-top:4px;">Chế độ nạp</label>
@@ -207,18 +206,38 @@
           <option value="modern_toi">Hiện đại dùng "tôi / anh" (trừ khi xưng hô riêng)</option>
         </select>
 
-        <label>Mức độ trau chuốt & miêu tả</label>
+        <label>Mức độ nhạy cảm & trau chuốt (Sắc hiệp)</label>
         <select id="imp-polish-level">
-          <option value="faithful_spicy" selected>Bám sát 100% nguyên tác • Trau chuốt mượt, kích thích & giữ trọn từ tượng thanh</option>
-          <option value="faithful_clean">Bám sát nguyên tác • Trau chuốt câu văn mượt mà tự nhiên</option>
+          <option value="faithful_max" selected>🔥 Sắc hiệp tối đa — Dịch trực diện miêu tả cơ thể, cảnh quan hệ & từ tượng thanh (Không cắt xén)</option>
+          <option value="faithful_clean">Bám sát nguyên tác • Trau chuốt mượt mà, tiết chế cảnh 18+</option>
         </select>
+
+        <label>🖼️ Ảnh bìa truyện (Dùng cho thẻ Dự án & xuất file EPUB/PDF)</label>
+        <div class="row">
+          <button type="button" class="btn btn-info btn-sm" style="flex:0 0 auto;" onclick="document.getElementById('imp-cover-input').click()">📂 Chọn Ảnh Bìa</button>
+          <input type="text" id="imp-cover-url" placeholder="Hoặc dán Link ảnh bìa..." />
+          <input type="file" id="imp-cover-input" accept="image/*" style="display:none;" onchange="handleImportCoverFile(event)" />
+        </div>
+        <div id="imp-cover-preview" class="text-muted mt-8" style="font-size:12px;"></div>
       </div>
 
-      <label>Cách tách chương khi nạp file lớn</label>
-      <select id="imp-split-mode">
-        <option value="auto_heading" selected>Tự động nhận diện tiêu đề (Chương X / 第X章 / Hồi X / Chapter X)</option>
-        <option value="chunk_2200">Chia đều mỗi phần ~2.200 chữ (nếu file không có tiêu đề chương)</option>
-      </select>
+      <div class="grid-2">
+        <div>
+          <label>Cách tách chương</label>
+          <select id="imp-split-mode">
+            <option value="auto_heading" selected>Nhận diện tiêu đề (Chương X / 第X章)</option>
+            <option value="chunk_words">Chia đều (nếu không có tiêu đề)</option>
+          </select>
+        </div>
+        <div>
+          <label>Giới hạn từ / phần (tách chương dài)</label>
+          <select id="imp-max-words">
+            <option value="3800" selected>3.000 – 4.000 từ / phần (Khuyên dùng)</option>
+            <option value="2500">~2.500 từ / phần (Nhẹ token)</option>
+            <option value="5000">~5.000 từ / phần (Ít tách)</option>
+          </select>
+        </div>
+      </div>
 
       <label>1. Chọn file từ máy (hoặc dán văn bản bên dưới)</label>
       <div class="row">
@@ -249,10 +268,8 @@
         </div>
       </div>
 
-      <!-- Collapsible Raw Convert Text -->
       <div id="ws-raw-box" class="raw-box" style="display:none;"></div>
 
-      <!-- Translated Content OR Untranslated Prompt -->
       <div id="ws-untranslated-card" class="card" style="display:none; text-align:center; padding:26px 16px;">
         <div style="font-size:34px; margin-bottom:8px;">📝</div>
         <div class="card-title" style="justify-content:center;">Chương này chưa được dịch mượt</div>
@@ -262,7 +279,6 @@
 
       <div class="chap-body" id="ws-translated-body"></div>
 
-      <!-- Chapter Navigation -->
       <div class="row mt-16" id="ws-nav-row">
         <button type="button" class="btn btn-secondary" id="btn-ws-prev" onclick="goToWsChapter(currentChapIdx - 1)">⬅ Chương trước</button>
         <button type="button" class="btn btn-secondary" id="btn-ws-next" onclick="goToWsChapter(currentChapIdx + 1)">Chương sau ➡</button>
@@ -277,7 +293,6 @@
         <button type="button" class="btn btn-danger btn-sm mt-12" id="btn-stop-batch" style="display:none;" onclick="cancelBatchTranslate()">⏹️ Dừng sau chương này</button>
       </div>
 
-      <!-- Action & Batch Translation Controls -->
       <div class="batch-panel" id="ws-action-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <b style="color:var(--accent-2); font-size:14px;">⚡ Điều Khiển Dịch & Biên Tập</b>
@@ -307,7 +322,7 @@
       <label style="margin-top:0;">Chọn Nền Tảng AI</label>
       <select id="set-provider" onchange="onProviderChange()">
         <option value="gemini">Google Gemini (Hỗ trợ 10 Key + Tự đổi Model)</option>
-        <option value="colab">Colab / Custom OpenAI-URL (Qwen, vLLM, Ollama, Ngrok...)</option>
+        <option value="colab">Colab / Custom OpenAI-URL (Qwen, vLLM, Ollama, Ngrok — thoáng nhất cho 18+)</option>
         <option value="deepseek">DeepSeek API (deepseek-chat — rất hợp dịch văn dài)</option>
         <option value="groq">Groq (Qwen3, QwQ, Llama...)</option>
         <option value="openai">OpenAI (GPT-4.1 / GPT-4o...)</option>
@@ -344,7 +359,7 @@
         <span class="text-muted" style="font-size:12px;">🔄 Tự đổi Model dự phòng khi hết quota (<code>3.8-flash</code> → <code>3.6-flash</code> → <code>3.5-flash-lite</code> → <code>4-hydrogen</code>)</span>
       </div>
 
-      <label>Độ sáng tạo (Temperature — Dịch sát nên để 0.45–0.70: <span id="temp-val">0.65</span>)</label>
+      <label>Độ sáng tạo (Temperature — Dịch sát nên để 0.50–0.70: <span id="temp-val">0.65</span>)</label>
       <input type="range" id="set-temp" min="0.2" max="1.1" step="0.05" value="0.65" style="width:100%;" oninput="document.getElementById('temp-val').textContent=this.value" />
       <div id="settings-msg" class="alert mt-12" style="display:none;"></div>
       <div class="row mt-16">
@@ -381,12 +396,21 @@
       <div class="modal-header">
         <h3>👥 Hệ Thống Nhân Vật & Xưng Hô</h3>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-info btn-sm" id="btn-scan-proj-chars" onclick="scanProjectCharacters()">🔍 Quét NV</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="openAddCharForm()">+ Thêm</button>
           <button type="button" class="btn-icon" onclick="closeModal('modal-chars')">✕</button>
         </div>
       </div>
-      <p class="text-muted" style="margin-top:0; font-size:12px;">AI tự cập nhật sau mỗi chương và bám sát bảng này để xưng hô nhất quán 100%.</p>
+      <p class="text-muted" style="margin-top:0; font-size:12px;">Quét một lượng chữ vừa đủ (~2–3 phút) để dựng khung xưng hô gốc; các nhân vật mới xuất hiện ở chương sau sẽ tự động được thêm vào bảng này khi dịch.</p>
+      <div class="row" style="margin-bottom:8px;">
+        <select id="scan-word-limit" style="font-size:12.5px; padding:7px 10px;">
+          <option value="40000">Quét ~40.000 chữ đầu (~45 giây)</option>
+          <option value="90000">Quét ~90.000 chữ đầu (~1.5 phút)</option>
+          <option value="150000" selected>Quét ~150.000 chữ đầu (~2–3 phút - Khuyên dùng)</option>
+          <option value="300000">Quét ~300.000 chữ đầu (~4–5 phút)</option>
+          <option value="0">Quét toàn bộ dự án (lâu nếu truyện rất dài)</option>
+        </select>
+        <button type="button" class="btn btn-info btn-sm" id="btn-scan-proj-chars" style="flex:0 0 auto;" onclick="scanProjectCharacters()">🔍 Bắt Đầu Quét</button>
+      </div>
       <div id="char-scan-msg" class="alert" style="display:none; font-size:12px;"></div>
 
       <div id="char-edit-form" class="card" style="display:none; background:#070b14;">
@@ -471,11 +495,11 @@
     </div>
   </div>
 
-  <!-- MODAL 5: PROJECT RULES & GLOSSARY -->
+  <!-- MODAL 5: PROJECT RULES, COVER & GLOSSARY -->
   <div class="modal-backdrop" id="modal-rules" onclick="closeModalOnBackdrop(event,'modal-rules')">
     <div class="modal">
       <div class="modal-header">
-        <h3>⚙️ Quy Tắc Dịch & Thuật Ngữ Riêng</h3>
+        <h3>⚙️ Quy Tắc Dịch, Ảnh Bìa & Thuật Ngữ</h3>
         <button type="button" class="btn-icon" onclick="closeModal('modal-rules')">✕</button>
       </div>
       <label style="margin-top:0;">Thể loại</label>
@@ -484,15 +508,28 @@
         <option value="Cổ Trang / Kiếm Hiệp / Cung Đấu">Cổ Trang / Kiếm Hiệp / Cung Đấu</option>
         <option value="Tiên Hiệp / Tu Tiên / Huyền Huyễn">Tiên Hiệp / Tu Tiên / Huyền Huyễn</option>
       </select>
+      <label>Mức độ nhạy cảm (Sắc hiệp)</label>
+      <select id="pr-polish-level">
+        <option value="faithful_max">🔥 Sắc hiệp tối đa — Dịch trực diện, đầy đủ miêu tả & từ tượng thanh</option>
+        <option value="faithful_clean">Bám sát nguyên tác • Tiết chế cảnh 18+</option>
+      </select>
       <label>Xưng hô Nam chính</label>
       <select id="pr-mc-pronoun">
         <option value="auto_ta">Bản gốc xưng "ta" thì giữ "ta"</option>
         <option value="always_ta">Luôn dùng "ta"</option>
         <option value="modern_toi">Hiện đại dùng "tôi / anh"</option>
       </select>
+      <label>🖼️ Ảnh bìa dự án (cho EPUB / PDF / Thẻ truyện)</label>
+      <div class="row">
+        <button type="button" class="btn btn-info btn-sm" onclick="document.getElementById('pr-cover-input').click()">📂 Đổi Ảnh Bìa</button>
+        <button type="button" class="btn btn-danger btn-sm" style="flex:0 0 auto;" onclick="clearProjectCover()">🗑️ Gỡ</button>
+        <input type="file" id="pr-cover-input" accept="image/*" style="display:none;" onchange="handleProjectCoverFile(event)" />
+      </div>
+      <input type="text" id="pr-cover-url" class="mt-8" placeholder="Hoặc dán Link ảnh bìa..." />
+      <div id="pr-cover-preview" class="mt-8"></div>
       <label>Quy tắc bổ sung / Từ điển thuật ngữ (mỗi dòng 1 cặp, VD: Thái Huyền Tông = Thái Huyền Tông)</label>
-      <textarea id="pr-glossary" style="min-height:110px;" placeholder="VD: Lâm Phàm = Lâm Phàm&#10;Song tu = Song tu&#10;..."></textarea>
-      <button type="button" class="btn btn-primary mt-12" onclick="saveProjectRules()">💾 Lưu Quy Tắc</button>
+      <textarea id="pr-glossary" style="min-height:95px;" placeholder="VD: Lâm Phàm = Lâm Phàm&#10;Song tu = Song tu&#10;..."></textarea>
+      <button type="button" class="btn btn-primary mt-12" onclick="saveProjectRules()">💾 Lưu Quy Tắc & Ảnh Bìa</button>
     </div>
   </div>
 
@@ -503,7 +540,7 @@
       <div class="grid-2">
         <button type="button" class="btn btn-secondary" onclick="exportDocx()">📘 Word (.DOCX)</button>
         <button type="button" class="btn btn-secondary" onclick="exportPdf()">📕 In / Lưu (.PDF)</button>
-        <button type="button" class="btn btn-secondary" onclick="exportEpub()">📗 Ebook (.EPUB)</button>
+        <button type="button" class="btn btn-secondary" onclick="exportEpub()">📗 Ebook (.EPUB + Bìa)</button>
         <button type="button" class="btn btn-secondary" onclick="exportMobi()">📙 Kindle (.MOBI)</button>
       </div>
       <button type="button" class="btn btn-secondary mt-8" style="width:100%;" onclick="exportTxt()">📄 Văn bản thuần (.TXT)</button>
@@ -560,7 +597,7 @@
         { v: 'custom', t: '✏️ Tự nhập tên Model Colab...' }
       ],
       deepseek: [
-        { v: 'deepseek-chat', t: 'deepseek-chat (V3 - Dịch cực hay & rẻ)' },
+        { v: 'deepseek-chat', t: 'deepseek-chat (V3 - Dịch cực hay & thoáng)' },
         { v: 'deepseek-reasoner', t: 'deepseek-reasoner (R1)' },
         { v: 'custom', t: '✏️ Tự nhập mã Model...' }
       ],
@@ -613,7 +650,7 @@
     let settings = { provider: 'gemini', providerConfigs: {}, apiKey: '', apiKeys: [], activeKeyIndex: 0, autoModelFallback: true, model: 'gemini-3.8-flash', customModel: '', baseUrl: '', temperature: 0.65, theme: 'dark', fontSize: 18, fontFamily: 'serif', bgImage: '', bgBlur: 6, bgOverlay: 82, cloudUrl: DEFAULT_CLOUD_DB_URL };
     let currentProjId = null, currentChapIdx = 0;
     let showRawConvert = false, subbarVisible = true, keysVisible = false, batchCancelled = false;
-    let importedFileTexts = [], autosaveTimer = null, cloudTimer = null;
+    let importedFileTexts = [], pendingImportCover = '', autosaveTimer = null, cloudTimer = null;
 
     function flashAutoSave(txt = '✓ Đã lưu tự động') {
       const el = document.getElementById('autosave-indicator'); if (!el) return;
@@ -762,21 +799,49 @@
       throw new Error(`Chưa hỗ trợ định dạng .${ext}`);
     }
 
-    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0) {
+    function compressCoverDataUrl(file, cb) {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800, sc = Math.min(1, maxW / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          cb(cv.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+    function handleImportCoverFile(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      compressCoverDataUrl(f, (dataUrl) => {
+        pendingImportCover = dataUrl;
+        document.getElementById('imp-cover-preview').innerHTML = `<img src="${dataUrl}" style="height:80px;border-radius:8px;border:1px solid var(--border);vertical-align:middle;margin-right:8px;" /> ✅ Đã chọn ảnh bìa!`;
+      });
+      e.target.value = '';
+    }
+
+    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0, maxWordsPerPart = 3800) {
       const clean = String(rawText || '').replace(/\r/g, '').trim();
       if (!clean) return [];
 
-      const chunkByCharLimit = (titlePrefix, bodyText, maxChars = 11000) => {
-        if (bodyText.length <= maxChars) return [{ rawTitle: titlePrefix, rawContent: bodyText }];
+      const chunkByWordLimit = (titlePrefix, bodyText, limitWords) => {
+        const totWords = countWords(bodyText);
+        if (totWords <= limitWords) return [{ rawTitle: titlePrefix, rawContent: bodyText }];
+        const targetParts = Math.ceil(totWords / limitWords);
+        const balancedLimit = Math.ceil(totWords / targetParts);
         const paras = bodyText.split(/\n+/).map(p => p.trim()).filter(Boolean);
-        const out = []; let buf = [], len = 0, part = 1;
+        const out = []; let buf = [], curW = 0, part = 1;
         paras.forEach(p => {
-          if (buf.length && len + p.length > maxChars) {
-            out.push({ rawTitle: `${titlePrefix} (Phần ${part++})`, rawContent: buf.join('\n\n') });
-            buf = [p]; len = p.length;
-          } else { buf.push(p); len += p.length; }
+          const pw = countWords(p);
+          if (buf.length && curW + pw > balancedLimit && out.length < targetParts - 1) {
+            out.push({ rawTitle: `${titlePrefix} (${part++})`, rawContent: buf.join('\n\n') });
+            buf = [p]; curW = pw;
+          } else { buf.push(p); curW += pw; }
         });
-        if (buf.length) out.push({ rawTitle: out.length ? `${titlePrefix} (Phần ${part})` : titlePrefix, rawContent: buf.join('\n\n') });
+        if (buf.length) out.push({ rawTitle: out.length ? `${titlePrefix} (${part})` : titlePrefix, rawContent: buf.join('\n\n') });
         return out;
       };
 
@@ -787,37 +852,35 @@
         let curTitle = '', curBody = [];
         lines.forEach(ln => {
           const trimmed = ln.trim();
-          if (trimmed.length > 0 && trimmed.length <= 110 && headingRx.test(trimmed)) {
+          if (trimmed.length > 0 && trimmed.length <= 120 && headingRx.test(trimmed)) {
             if (curTitle || curBody.join('').trim().length > 30) {
               sections.push({ rawTitle: curTitle || `Chương ${baseChapCount + sections.length + 1}`, rawContent: curBody.join('\n').trim() });
             }
             curTitle = trimmed; curBody = [];
-          } else {
-            curBody.push(ln);
-          }
+          } else curBody.push(ln);
         });
         if (curTitle || curBody.join('').trim().length > 20) {
           sections.push({ rawTitle: curTitle || `Chương ${baseChapCount + sections.length + 1}`, rawContent: curBody.join('\n').trim() });
         }
 
         const finalChaps = [];
-        if (sections.length >= 2 || (sections.length === 1 && sections[0].rawContent.length <= 15000)) {
+        if (sections.length >= 2 || (sections.length === 1 && countWords(sections[0].rawContent) <= maxWordsPerPart + 800)) {
           sections.forEach(sec => {
             if (!sec.rawContent.trim()) return;
-            chunkByCharLimit(sec.rawTitle, sec.rawContent, 13000).forEach(x => finalChaps.push(x));
+            chunkByWordLimit(sec.rawTitle, sec.rawContent, maxWordsPerPart).forEach(x => finalChaps.push(x));
           });
           return finalChaps;
         }
       }
 
-      // Fallback chunking every ~10,000 chars (~2,200 words)
       const paras = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
-      const chunks = []; let buf = [], len = 0;
+      const chunks = []; let buf = [], curW = 0;
       paras.forEach(p => {
-        if (buf.length && len + p.length > 10000) {
+        const pw = countWords(p);
+        if (buf.length && curW + pw > maxWordsPerPart) {
           chunks.push({ rawTitle: `Chương ${baseChapCount + chunks.length + 1}`, rawContent: buf.join('\n\n') });
-          buf = [p]; len = p.length;
-        } else { buf.push(p); len += p.length; }
+          buf = [p]; curW = pw;
+        } else { buf.push(p); curW += pw; }
       });
       if (buf.length) chunks.push({ rawTitle: `Chương ${baseChapCount + chunks.length + 1}`, rawContent: buf.join('\n\n') });
       return chunks;
@@ -844,10 +907,7 @@
         st.textContent = `⏳ Đang đọc file ${i + 1}/${files.length}: ${f.name}...`;
         try {
           const txt = await extractAnyFileText(f, (msg) => { st.textContent = msg; });
-          if (txt.trim()) {
-            importedFileTexts.push({ name: f.name, text: txt.trim() });
-            totalWords += countWords(txt);
-          }
+          if (txt.trim()) { importedFileTexts.push({ name: f.name, text: txt.trim() }); totalWords += countWords(txt); }
         } catch (err) {
           st.innerHTML = `<span style="color:#fca5a5;">❌ Lỗi đọc "${escapeHtml(f.name)}": ${escapeHtml(err.message)}</span>`;
           e.target.value = ''; return;
@@ -868,26 +928,27 @@
 
       const targetVal = document.getElementById('imp-target-project').value;
       const splitMode = document.getElementById('imp-split-mode').value;
+      const maxWords = Number(document.getElementById('imp-max-words').value || 3800);
 
       if (targetVal === 'new') {
         const title = document.getElementById('imp-title').value.trim() || 'Truyện Convert Mới';
         const genre = document.getElementById('imp-genre').value;
         const mcPronoun = document.getElementById('imp-mc-pronoun').value;
         const polishLevel = document.getElementById('imp-polish-level').value;
-        const chaps = splitRawTextIntoChapters(combined, splitMode, 0).map(c => ({
+        const coverImage = pendingImportCover || document.getElementById('imp-cover-url').value.trim();
+        const chaps = splitRawTextIntoChapters(combined, splitMode, 0, maxWords).map(c => ({
           rawTitle: c.rawTitle, rawContent: c.rawContent,
           translatedTitle: '', translatedContent: '', summary: '', isTranslated: false
         }));
         const proj = {
-          id: 'prj_' + Date.now(), title, genre, mcPronoun, polishLevel,
+          id: 'prj_' + Date.now(), title, genre, mcPronoun, polishLevel, coverImage,
           glossary: '', plotOverview: '', characters: [], chapters: chaps, updatedAt: Date.now()
         };
         projects.unshift(proj);
         currentProjId = proj.id; currentChapIdx = 0;
       } else {
-        const proj = projects.find(p => p.id === targetVal);
-        if (!proj) return;
-        const newChaps = splitRawTextIntoChapters(combined, splitMode, proj.chapters.length).map(c => ({
+        const proj = projects.find(p => p.id === targetVal); if (!proj) return;
+        const newChaps = splitRawTextIntoChapters(combined, splitMode, proj.chapters.length, maxWords).map(c => ({
           rawTitle: c.rawTitle, rawContent: c.rawContent,
           translatedTitle: '', translatedContent: '', summary: '', isTranslated: false
         }));
@@ -896,8 +957,10 @@
         currentProjId = proj.id;
       }
 
-      importedFileTexts = [];
+      importedFileTexts = []; pendingImportCover = '';
       document.getElementById('imp-paste-text').value = '';
+      document.getElementById('imp-cover-url').value = '';
+      document.getElementById('imp-cover-preview').innerHTML = '';
       document.getElementById('imp-file-status').textContent = 'Chưa chọn file nào.';
       await persistAll();
       openProject(currentProjId);
@@ -953,7 +1016,7 @@
     const TRANSLATE_SCHEMA = {
       type: 'OBJECT',
       properties: {
-        translatedTitle: { type: 'STRING', description: 'Tiêu đề chương đã biên tập mượt tiếng Việt' },
+        translatedTitle: { type: 'STRING', description: 'Tiêu đề chương đã biên tập mượt tiếng Việt; nếu bản gốc không có tên chương thì tự đặt tên sát nội dung (KHÔNG 2 vế dấu phẩy), giữ nguyên hậu tố (1)/(2) nếu có' },
         translatedContent: { type: 'STRING', description: 'Toàn văn nội dung chương đã biên tập/dịch mượt bám sát 100% nguyên tác, không tóm tắt, dịch đủ từ tượng thanh; các đoạn cách nhau \\n\\n' },
         chapterSummary: { type: 'STRING', description: 'Tóm tắt 2-3 câu diễn biến chương này' },
         updatedPlotOverview: { type: 'STRING', description: 'Cập nhật ngắn gọn tóm tắt tổng thể mạch truyện đến hết chương này (3-5 câu)' },
@@ -986,13 +1049,14 @@
       const headers = { 'Content-Type': 'application/json' };
       if (apiKey && apiKey !== 'sk-colab-no-key') headers['Authorization'] = `Bearer ${apiKey}`;
 
-      const doPost = async (withFmt) => {
+      const doPost = async (withFmt, withMaxTok) => {
         const pl = { model, messages: msgs, temperature: Math.min(1.1, Math.max(0.2, Number(settings.temperature) || 0.65)) };
+        if (withMaxTok) pl.max_tokens = provider === 'deepseek' ? 8192 : 16384;
         if (withFmt) pl.response_format = { type: 'json_object' };
         return await safeFetch(url, { method: 'POST', headers, body: JSON.stringify(pl) }, rawBase.includes('ngrok'));
       };
-      let resp = await doPost(useJsonSchema && provider !== 'colab');
-      if (!resp.ok && resp.status === 400 && useJsonSchema) resp = await doPost(false);
+      let resp = await doPost(useJsonSchema && provider !== 'colab', true);
+      if (!resp.ok && resp.status === 400) resp = await doPost(false, false);
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) { const msg = data?.error?.message || data?.detail || `HTTP ${resp.status}`; const err = new Error(`Lỗi ${provider.toUpperCase()}: ${msg}`); err.isRotatable = isRotatableError(resp.status, msg); throw err; }
       let raw = (data?.choices?.[0]?.message?.content || '').trim().replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
@@ -1007,7 +1071,13 @@
       if (/^gemini-(3|4)/i.test(model)) genConfig.thinkingConfig = { thinkingLevel: 'LOW', includeThoughts: false };
       const body = {
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }], generationConfig: genConfig,
-        safetySettings: [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }]
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+          { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' }
+        ]
       };
       if (systemPrompt) body.systemInstruction = { parts: [{ text: systemPrompt }] };
       if (useJsonSchema) { body.generationConfig.responseMimeType = 'application/json'; body.generationConfig.responseSchema = customSchema || TRANSLATE_SCHEMA; }
@@ -1015,7 +1085,7 @@
       const data = await resp.json();
       if (!resp.ok) { const msg = data?.error?.message || `HTTP ${resp.status}`; const err = new Error(`Lỗi Gemini (${model}): ${msg}`); err.isRotatable = isRotatableError(resp.status, msg); throw err; }
       const cand = data?.candidates?.[0];
-      if (!cand) throw new Error(`Máy chủ Google từ chối (${data?.promptFeedback?.blockReason || 'unknown'}). Gợi ý: thử dùng Colab Qwen hoặc DeepSeek cho các đoạn 18+ nặng!`);
+      if (!cand) throw new Error(`Máy chủ Google từ chối (${data?.promptFeedback?.blockReason || 'unknown'}). Gợi ý: với cảnh 18+ quá nặng, bạn có thể chuyển sang Colab Qwen hoặc DeepSeek trong Cài đặt ⚙️!`);
       const parts = cand?.content?.parts || [], outP = parts.filter(p => !p.thought && typeof p.text === 'string');
       const raw = (outP.length ? outP : parts).map(p => p.text || '').join('');
       if (!raw) throw new Error(`Nội dung trống (${cand.finishReason || 'unknown'}).`);
@@ -1074,9 +1144,10 @@
 
       const spicyRule = proj.polishLevel === 'faithful_clean'
         ? `Trau chuốt câu convert thành tiếng Việt mượt mà, tự nhiên, giữ nguyên đầy đủ mọi chi tiết của nguyên tác.`
-        : `TRAU CHUỐT GỢI CẢM & DỊCH TỪ TƯỢNG THANH:
-   - Với các đoạn miêu tả dung mạo, đường cong cơ thể nữ giới hay cảnh thân mật / quan hệ / nón xanh, hãy trau chuốt câu chữ cho thật mượt, đẹp, gợi hình và kích thích, giữ trọn vẹn sức nặng cảm xúc từ nguyên tác (tuyệt đối không tự ý cắt xén hay làm nhạt đi).
-   - BẮT BUỘC DỊCH TẤT CẢ TỪ TƯỢNG THANH (tiếng thở dốc, tiếng rên, âm thanh da thịt, tiếng bước chân, va chạm...) sang từ tượng thanh tiếng Việt tự nhiên, sống động, giàu cảm giác thay vì bỏ qua hoặc để nguyên Hán Việt cứng.`;
+        : `CHẾ ĐỘ SẮC HIỆP TỐI ĐA (BÁM SÁT NGUYÊN TÁC — KHÔNG CẮT XÉN, KHÔNG TẨY TRẮNG):
+   - Đây là bản dịch tiểu thuyết hư cấu người lớn (nhân vật đều trưởng thành). TUYỆT ĐỐI KHÔNG tự ý cắt bỏ, làm nhẹ đi hay viết lướt qua các cảnh nhạy cảm.
+   - Ở các đoạn miêu tả vóc dáng, đường cong cơ thể nữ, ánh mắt cám dỗ hay cảnh quan hệ/thân mật/nón xanh, hãy trau chuốt câu chữ tiếng Việt thật mượt, đẹp, gợi hình và kích thích, lột tả trọn vẹn cảm xúc từ bản gốc.
+   - BẮT BUỘC DỊCH ĐẦY ĐỦ TẤT CẢ TỪ TƯỢNG THANH (tiếng thở dốc, tiếng rên, âm thanh va chạm da thịt, tiếng nước, hành động...) sang từ tượng thanh tiếng Việt tự nhiên, sống động, giàu cảm giác thay vì bỏ qua hoặc giữ nguyên Hán Việt cứng.`;
 
       const glossaryBlock = proj.glossary ? `\n[TỪ ĐIỂN THUẬT NGỮ & QUY TẮC RIÊNG BẮT BUỘC]:\n${proj.glossary}\n` : '';
       const charBlock = (proj.characters || []).length
@@ -1086,12 +1157,15 @@
       return `Bạn là bậc thầy biên tập & dịch thuật truyện mạng Trung Quốc (tác phẩm hư cấu dành cho người trưởng thành) từ bản Convert thô sang tiếng Việt mượt mà, xuất sắc.
 ${genreStyle}
 
-⚠️ LUẬT THÉP BIÊN TẬP (VI PHẠM LÀ HỎNG BẢN DỊCH):
-1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc. TUYỆT ĐỐI KHÔNG tự ý tóm tắt, KHÔNG bỏ sót ý, KHÔNG tự bịa thêm tình tiết ngoài nguyên tác. Chỉ sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng", "hướng về ta cười" → "mỉm cười nhìn ta") cho thuần Việt, hay và mượt.
+⚠️ LUẬT THÉP BIÊN TẬP:
+1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc (KHÔNG tóm tắt, KHÔNG bịa thêm tình tiết ngoài nguyên tác). Chỉ sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng") cho thuần Việt, hay và mượt.
 2. ĐẠI TỪ NGÔI THỨ BA CHO NHÂN VẬT NỮ (TUYỆT ĐỐI): Trong toàn bộ lời kể ở ngôi thứ ba, CHỈ ĐƯỢC DÙNG "nàng" (hoặc tên riêng / chức danh) để chỉ mọi nhân vật nữ. TUYỆT ĐỐI CẤM DÙNG "bà ta", "cô ấy", "cô ta", "bà ấy".
 3. ${mcRule}
 4. ${spicyRule}
-5. ĐỒNG BỘ XƯNG HÔ: Dựa chặt vào bảng nhân vật & vai vế bên dưới để giữ xưng hô giữa các nhân vật nhất quán tuyệt đối. Nếu có nhân vật mới xuất hiện trong chương này, hãy trả về trong "touchedCharacters" để hệ thống ghi nhớ cho các chương sau.${glossaryBlock}${charBlock}`;
+5. CÁCH ĐẶT TIÊU ĐỀ CHƯƠNG ("translatedTitle"):
+   - Nếu bản gốc ĐÃ có tên chương: dịch mượt lại tên đó (giữ nguyên hậu tố "(1)", "(2)"... ở cuối nếu chương dài bị tách phần).
+   - Nếu bản gốc CHỈ có số chương mà KHÔNG có tên (VD: "Chương 12", "Chương 12 (1)", "第12章"): hãy DỰA VÀO NỘI DUNG CHƯƠNG để đặt một tên chương tự nhiên, súc tích 2–6 chữ hoặc câu tự sự/câu hỏi sát ý (VD: "Chương 12: Người Quen Cũ" hoặc "Chương 12: Tư Thù (1)"). TUYỆT ĐỐI KHÔNG đặt tên kiểu máy móc sáo rỗng 2 vế đối xứng có dấu phẩy!
+6. ĐỒNG BỘ XƯNG HÔ & CẬP NHẬT NHÂN VẬT MỚI: Bám sát bảng nhân vật & xưng hô bên dưới. Nếu có nhân vật mới xuất hiện trong chương này, xác định rõ vai trò/quan hệ và trả về trong "touchedCharacters" để tự động bổ sung vào hệ thống có sẵn.${glossaryBlock}${charBlock}`;
     }
 
     // ============== 6. PROJECTS & WORKSPACE ==============
@@ -1106,15 +1180,17 @@ ${genreStyle}
       c.innerHTML = projects.map(p => {
         const done = (p.chapters || []).filter(c => c.isTranslated).length, tot = (p.chapters || []).length;
         const pct = tot ? Math.round((done / tot) * 100) : 0;
+        const thumb = p.coverImage ? `<img src="${escapeHtml(p.coverImage)}" style="width:48px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;" />` : '';
         return `<div class="proj-card" onclick="openProject('${p.id}')">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-            <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            ${thumb}
+            <div style="flex:1; min-width:0;">
               <div class="proj-title">${escapeHtml(p.title)}</div>
-              <div class="text-muted">${escapeHtml(p.genre)} • <b>${done}/${tot} chương đã dịch</b> • ${(p.characters || []).length} nhân vật</div>
+              <div class="text-muted">${escapeHtml(p.genre)} • <b>${done}/${tot} chương đã dịch</b> • ${(p.characters || []).length} NV</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
             </div>
             <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteProject('${p.id}')">🗑️</button>
           </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
         </div>`;
       }).join('');
     }
@@ -1209,7 +1285,7 @@ ${genreStyle}
       }
 
       try {
-        const prevSum = p.chapters.slice(Math.max(0, idx - 8), idx).filter(c => c.summary).map((c, i) => `- ${c.translatedTitle || c.rawTitle}: ${c.summary}`).join('\n');
+        const prevSum = p.chapters.slice(Math.max(0, idx - 8), idx).filter(c => c.summary).map(c => `- ${c.translatedTitle || c.rawTitle}: ${c.summary}`).join('\n');
         const prevTail = idx > 0 && p.chapters[idx - 1].translatedContent ? p.chapters[idx - 1].translatedContent.slice(-1800) : '';
         const sys = buildTranslateSystemPrompt(p);
         const up = `Hãy biên tập/dịch lại chương truyện convert sau sang tiếng Việt thật mượt mà, gợi cảm và bám sát 100% nguyên tác:
@@ -1223,7 +1299,8 @@ ${ch.rawContent}
 1. Dịch ĐỦ 100% nội dung (không bỏ đoạn, không tóm tắt).
 2. Ngôi thứ ba nhân vật nữ CHỈ dùng "nàng" (cấm bà ta/cô ấy/cô ta/bà ấy).
 3. Dịch đầy đủ các từ tượng thanh, giữ xưng hô "ta" nếu bản gốc Nam chính xưng ta.
-4. Trả về JSON đúng chuẩn gồm translatedTitle, translatedContent, chapterSummary, updatedPlotOverview, và touchedCharacters (những nhân vật mới xuất hiện hoặc thay đổi quan hệ trong chương này).`;
+4. Nếu tiêu đề bản convert chưa có tên (chỉ có số), đặt tên tự nhiên theo nội dung (KHÔNG kiểu 2 vế dấu phẩy), giữ hậu tố (1)/(2) nếu có.
+5. Trả về JSON đúng chuẩn gồm translatedTitle, translatedContent, chapterSummary, updatedPlotOverview, và touchedCharacters (nhân vật mới xuất hiện hoặc thay đổi quan hệ).`;
 
         const res = await callAI({ systemPrompt: sys, userPrompt: up, useJsonSchema: true });
         ch.translatedTitle = res.translatedTitle || ch.rawTitle;
@@ -1328,7 +1405,7 @@ ${ch.rawContent}
       }
     }
 
-    // ============== 7. CHARACTER ROSTER & SCANNER ==============
+    // ============== 7. CHARACTER ROSTER & PARTIAL SCAN (2-3 MIN) ==============
     function openCharBibleModal() {
       const p = getProj(); if (!p) return;
       document.getElementById('char-edit-form').style.display = 'none';
@@ -1342,7 +1419,7 @@ ${ch.rawContent}
     function renderCharsList() {
       const p = getProj(); if (!p) return;
       const list = p.characters || [], box = document.getElementById('chars-list');
-      if (!list.length) { box.innerHTML = '<div class="alert alert-warn">Chưa có nhân vật. Hãy bấm <b>🔍 Quét NV</b> hoặc dịch Chương 1 để AI tự lập danh sách!</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="alert alert-warn">Chưa có nhân vật. Hãy bấm <b>🔍 Bắt Đầu Quét</b> hoặc dịch Chương 1 để AI tự lập danh sách!</div>'; return; }
       const groups = { 'Nam chính': [], 'Nam phản diện chính': [], 'Nữ chính': [], 'Nam phụ': [], 'Nữ phụ': [] };
       list.forEach((c, i) => {
         const k = groups[c.castCategory] ? c.castCategory : (c.gender === 'Nữ' ? 'Nữ phụ' : 'Nam phụ');
@@ -1414,22 +1491,27 @@ ${ch.rawContent}
           },
           required: ['plotOverview', 'characters']
         };
-        const batches = []; let cur = [], len = 0;
-        p.chapters.forEach((c, i) => {
+        const wordLimit = Number(document.getElementById('scan-word-limit')?.value || 150000);
+        const batches = []; let cur = [], len = 0, scannedWords = 0, scannedChaps = 0;
+        for (let i = 0; i < p.chapters.length; i++) {
+          const c = p.chapters[i];
           const txt = c.isTranslated ? c.translatedContent : c.rawContent;
+          const w = countWords(txt);
+          if (wordLimit > 0 && scannedChaps > 0 && scannedWords + w > wordLimit) break;
+          scannedWords += w; scannedChaps++;
           const snip = txt.length > 8000 ? `${txt.slice(0, 4000)}\n...\n${txt.slice(-4000)}` : txt;
           const entry = `[Ch.${i + 1}: ${c.translatedTitle || c.rawTitle}]\n${snip}`;
           if (cur.length && len + entry.length > 22000) { batches.push(cur); cur = [entry]; len = entry.length; }
           else { cur.push(entry); len += entry.length; }
-        });
+        }
         if (cur.length) batches.push(cur);
 
         let runningChars = JSON.parse(JSON.stringify(p.characters || []));
         let runningPlot = p.plotOverview || '';
         for (let b = 0; b < batches.length; b++) {
-          msg.textContent = `⏳ Đang quét đợt ${b + 1}/${batches.length}...`;
+          msg.textContent = `⏳ Đang quét đợt ${b + 1}/${batches.length} (${scannedChaps} chương ~ ${scannedWords.toLocaleString('vi-VN')} chữ)...`;
           const res = await callAI({
-            systemPrompt: `Phân tích bản thảo truyện convert/đã dịch để lập Hệ thống Nhân vật (Nam chính, Nam phản diện chính, Nữ chính, Nam phụ, Nữ phụ), cách xưng hô chuẩn giữa họ với Nam chính, và tóm tắt cốt truyện.`,
+            systemPrompt: `Phân tích bản thảo truyện convert/đã dịch để lập Hệ thống Nhân vật ("Nam chính", "Nam phản diện chính", "Nữ chính", "Nam phụ", "Nữ phụ"), cách xưng hô cố định giữa họ với Nam chính & người khác, và tóm tắt cốt truyện.`,
             userPrompt: `Tóm tắt hiện tại: ${runningPlot}\nNhân vật hiện có: ${JSON.stringify(runningChars)}\n\nĐợt ${b + 1}/${batches.length}:\n${batches[b].join('\n\n')}`,
             useJsonSchema: true, customSchema: SCAN_SCHEMA
           });
@@ -1447,9 +1529,9 @@ ${ch.rawContent}
         p.characters = runningChars; p.plotOverview = runningPlot;
         document.getElementById('proj-plot-summary').value = runningPlot;
         await persistAll(); renderCharsList();
-        msg.className = 'alert alert-ok'; msg.textContent = `✅ Đã quét xong ${p.chapters.length} chương (${runningChars.length} nhân vật)!`;
+        msg.className = 'alert alert-ok'; msg.textContent = `✅ Đã quét ${scannedChaps} chương (~${scannedWords.toLocaleString('vi-VN')} chữ) và lập xong ${runningChars.length} nhân vật + xưng hô!`;
       } catch (err) { msg.className = 'alert alert-err'; msg.textContent = '❌ ' + err.message; }
-      finally { btn.disabled = false; btn.textContent = '🔍 Quét NV'; }
+      finally { btn.disabled = false; btn.textContent = '🔍 Bắt Đầu Quét'; }
     }
 
     // ============== 8. CHAPTERS, EDIT, SEARCH & RULES MODALS ==============
@@ -1540,23 +1622,55 @@ ${ch.rawContent}
     function openProjectRulesModal() {
       const p = getProj(); if (!p) return;
       document.getElementById('pr-genre').value = p.genre;
+      document.getElementById('pr-polish-level').value = p.polishLevel || 'faithful_max';
       document.getElementById('pr-mc-pronoun').value = p.mcPronoun || 'auto_ta';
       document.getElementById('pr-glossary').value = p.glossary || '';
+      document.getElementById('pr-cover-url').value = (p.coverImage && !p.coverImage.startsWith('data:')) ? p.coverImage : '';
+      document.getElementById('pr-cover-preview').innerHTML = p.coverImage ? `<img src="${escapeHtml(p.coverImage)}" style="height:90px;border-radius:8px;border:1px solid var(--border);" />` : '<span class="text-muted">Chưa có ảnh bìa.</span>';
       document.getElementById('modal-rules').classList.add('open');
+    }
+    function handleProjectCoverFile(e) {
+      const p = getProj(), f = e.target.files?.[0]; if (!p || !f) return;
+      compressCoverDataUrl(f, async (dataUrl) => {
+        p.coverImage = dataUrl;
+        document.getElementById('pr-cover-url').value = '';
+        document.getElementById('pr-cover-preview').innerHTML = `<img src="${dataUrl}" style="height:90px;border-radius:8px;border:1px solid var(--border);" />`;
+        await persistAll(); renderProjectsList();
+      });
+      e.target.value = '';
+    }
+    async function clearProjectCover() {
+      const p = getProj(); if (!p) return;
+      p.coverImage = ''; document.getElementById('pr-cover-url').value = '';
+      document.getElementById('pr-cover-preview').innerHTML = '<span class="text-muted">Đã gỡ ảnh bìa.</span>';
+      await persistAll(); renderProjectsList();
     }
     async function saveProjectRules() {
       const p = getProj(); if (!p) return;
       p.genre = document.getElementById('pr-genre').value;
+      p.polishLevel = document.getElementById('pr-polish-level').value;
       p.mcPronoun = document.getElementById('pr-mc-pronoun').value;
       p.glossary = document.getElementById('pr-glossary').value.trim();
-      await persistAll(); closeModal('modal-rules');
+      const urlInp = document.getElementById('pr-cover-url').value.trim();
+      if (urlInp) p.coverImage = urlInp;
+      await persistAll(); renderProjectsList(); closeModal('modal-rules');
     }
 
-    // ============== 9. EXPORTERS ==============
+    // ============== 9. EXPORTERS (WITH EPUB COVER + TOC) ==============
     function safeFilename(n) { return (n || 'truyen').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80) || 'truyen'; }
     function dlBlob(blob, fn) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(u); }, 1000); }
     function escapeXml(s) { return String(s || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
     function getExportChapters(p) { return p.chapters.map((c, i) => ({ title: c.translatedTitle || c.rawTitle || `Chương ${i + 1}`, content: c.isTranslated ? c.translatedContent : c.rawContent })); }
+
+    async function imageSrcToBytes(src) {
+      if (!src) return null;
+      if (src.startsWith('data:')) {
+        const b64 = src.split(',')[1] || '', bin = atob(b64), arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+      try { const r = await fetch(src); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
+    }
 
     function exportTxt() {
       const p = getProj(); if (!p) return;
@@ -1564,13 +1678,16 @@ ${ch.rawContent}
       getExportChapters(p).forEach(c => { t += `${c.title}\n\n${c.content}\n\n${'-'.repeat(30)}\n\n`; });
       dlBlob(new Blob([t], { type: 'text/plain;charset=utf-8' }), `${safeFilename(p.title)}.txt`); closeModal('modal-export');
     }
+
     function exportPdf() {
       const p = getProj(); if (!p) return;
       const chaps = getExportChapters(p);
-      let h = `<div class="print-cover"><h1>${escapeHtml(p.title)}</h1><p style="text-align:center;text-indent:0;">${escapeHtml(p.genre)} • ${chaps.length} chương</p></div>`;
+      const covImg = p.coverImage ? `<img src="${escapeHtml(p.coverImage)}" style="max-width:65%;max-height:140mm;object-fit:contain;border-radius:8px;margin-bottom:16pt;" /><br/>` : '';
+      let h = `<div class="print-cover">${covImg}<h1>${escapeHtml(p.title)}</h1><p style="text-align:center;text-indent:0;">${escapeHtml(p.genre)} • ${chaps.length} chương</p></div>`;
       chaps.forEach(c => { h += `<div class="print-chap"><h2>${escapeHtml(c.title)}</h2>${formatParagraphs(c.content)}</div>`; });
       document.getElementById('print-container').innerHTML = h; closeModal('modal-export'); setTimeout(() => window.print(), 250);
     }
+
     async function exportDocx() {
       const p = getProj(); if (!p) return; if (typeof JSZip === 'undefined') return alert('Cần mạng tải JSZip!');
       const z = new JSZip();
@@ -1581,17 +1698,51 @@ ${ch.rawContent}
       z.folder('word').file('document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bx}<w:sectPr/></w:body></w:document>`);
       dlBlob(await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), `${safeFilename(p.title)}.docx`); closeModal('modal-export');
     }
+
     async function exportEpub() {
       const p = getProj(); if (!p) return; if (typeof JSZip === 'undefined') return alert('Cần mạng tải JSZip!');
       const z = new JSZip(); z.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
       z.folder('META-INF').file('container.xml', `<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`);
-      const oe = z.folder('OEBPS'); oe.file('style.css', `body{font-family:Georgia,serif;line-height:1.7;margin:5%;}h2{text-align:center;}p{text-indent:1.4em;margin:0 0 .8em;text-align:justify;}`);
-      const uid = 'urn:uuid:' + p.id; let man = `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="style.css" media-type="text/css"/>`, sp = '', np = '';
-      getExportChapters(p).forEach((c, i) => { const n = i + 1, fn = `c_${n}.xhtml`; man += `<item id="c_${n}" href="${fn}" media-type="application/xhtml+xml"/>`; sp += `<itemref idref="c_${n}"/>`; np += `<navPoint id="np_${n}" playOrder="${n}"><navLabel><text>${escapeXml(c.title)}</text></navLabel><content src="${fn}"/></navPoint>`; const ps = String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${escapeXml(x)}</p>`).join(''); oe.file(fn, `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>${escapeXml(c.title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>${escapeXml(c.title)}</h2>${ps}</body></html>`); });
+      const oe = z.folder('OEBPS');
+      oe.file('style.css', `body{font-family:Georgia,serif;line-height:1.75;margin:5%;}h2{text-align:center;margin-bottom:1.2em;}p{text-indent:1.4em;margin:0 0 .85em;text-align:justify;}ul.toc{list-style:none;padding:0;}ul.toc li{margin:0 0 .5em;border-bottom:1px dotted #ccc;padding-bottom:.3em;}ul.toc a{text-decoration:none;color:inherit;}`);
+      const uid = 'urn:uuid:' + p.id;
+      let man = `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>\n<item id="css" href="style.css" media-type="text/css"/>\n`, sp = '', np = '', coverMeta = '';
+
+      const coverBytes = await imageSrcToBytes(p.coverImage);
+      if (coverBytes) {
+        oe.file('cover.jpg', coverBytes);
+        oe.file('cover.xhtml', `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>Bìa sách</title><style>body{margin:0;padding:0;text-align:center;background:#000;}img{max-width:100%;max-height:100vh;object-fit:contain;}</style></head><body><img src="cover.jpg" alt="Cover"/></body></html>`);
+        man += `<item id="cover-img" href="cover.jpg" media-type="image/jpeg"/>\n<item id="cover-page" href="cover.xhtml" media-type="application/xhtml+xml"/>\n`;
+        sp += `<itemref idref="cover-page"/>\n`;
+        coverMeta = `<meta name="cover" content="cover-img"/>`;
+      }
+
+      const chaps = getExportChapters(p);
+      let tocLinks = '';
+      chaps.forEach((c, i) => {
+        const n = i + 1, fn = `c_${n}.xhtml`;
+        man += `<item id="c_${n}" href="${fn}" media-type="application/xhtml+xml"/>\n`;
+        tocLinks += `<li><a href="${fn}">${escapeHtml(c.title)}</a></li>\n`;
+      });
+
+      oe.file('toc.xhtml', `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>Mục Lục</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>MỤC LỤC</h2><ul class="toc">${tocLinks}</ul></body></html>`);
+      man += `<item id="toc-page" href="toc.xhtml" media-type="application/xhtml+xml"/>\n`;
+      sp += `<itemref idref="toc-page"/>\n`;
+      np += `<navPoint id="np_toc" playOrder="1"><navLabel><text>Mục Lục</text></navLabel><content src="toc.xhtml"/></navPoint>\n`;
+
+      chaps.forEach((c, i) => {
+        const n = i + 1, fn = `c_${n}.xhtml`;
+        sp += `<itemref idref="c_${n}"/>\n`;
+        np += `<navPoint id="np_${n}" playOrder="${n + 1}"><navLabel><text>${escapeHtml(c.title)}</text></navLabel><content src="${fn}"/></navPoint>\n`;
+        const ps = String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${escapeHtml(x)}</p>`).join('');
+        oe.file(fn, `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>${escapeHtml(c.title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>${escapeHtml(c.title)}</h2>${ps}</body></html>`);
+      });
+
       oe.file('toc.ncx', `<?xml version="1.0" encoding="UTF-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${uid}"/></head><docTitle><text>${escapeXml(p.title)}</text></docTitle><navMap>${np}</navMap></ncx>`);
-      oe.file('content.opf', `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="BookId" version="2.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${escapeXml(p.title)}</dc:title><dc:creator>Huyền Dịch AI</dc:creator><dc:language>vi</dc:language><dc:identifier id="BookId">${uid}</dc:identifier></metadata><manifest>${man}</manifest><spine toc="ncx">${sp}</spine></package>`);
+      oe.file('content.opf', `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="BookId" version="2.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">${coverMeta}<dc:title>${escapeXml(p.title)}</dc:title><dc:creator>Huyền Dịch AI</dc:creator><dc:language>vi</dc:language><dc:identifier id="BookId">${uid}</dc:identifier></metadata><manifest>${man}</manifest><spine toc="ncx">${sp}</spine></package>`);
       dlBlob(await z.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' }), `${safeFilename(p.title)}.epub`); closeModal('modal-export');
     }
+
     function exportMobi() {
       const p = getProj(); if (!p) return;
       let html = `<html><head><meta charset="utf-8"/><title>${escapeXml(p.title)}</title></head><body><h1>${escapeXml(p.title)}</h1><mbp:pagebreak/>`;
