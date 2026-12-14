@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Huyền Dịch AI v1.1 - Biên Tập & Dịch Truyện Convert Chuyên Sâu</title>
+  <title>Huyền Dịch AI v1.2 - Biên Tập & Đồng Bộ Cloud</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -46,6 +46,17 @@
       #print-container h2 { font-size:17pt; margin-bottom:12pt; border-bottom:1px solid #ccc; padding-bottom:6pt; }
       #print-container p { font-size:12pt; text-indent:1.5em; margin:0 0 10pt; text-align:justify; }
     }
+
+    /* Auth Screen */
+    #auth-screen { position:fixed; inset:0; z-index:200; background:radial-gradient(circle at top,#1e293b 0%,#070b14 75%); display:flex; align-items:center; justify-content:center; padding:18px; overflow-y:auto; }
+    #auth-screen.hidden { display:none; }
+    .auth-card { width:100%; max-width:420px; background:rgba(17,24,39,.95); backdrop-filter:blur(18px); border:1px solid var(--border); border-radius:22px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+    .auth-logo { text-align:center; margin-bottom:16px; }
+    .auth-logo .emoji { width:62px; height:62px; margin:0 auto 8px; background:linear-gradient(135deg,rgba(236,72,153,.25),rgba(245,158,11,.22)); border:1px solid rgba(245,158,11,.4); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:32px; }
+    .auth-logo h2 { margin:4px 0; color:var(--accent-2); font-size:22px; font-weight:800; }
+    .auth-tabs { display:flex; background:#070b14; border:1px solid var(--border); border-radius:12px; padding:4px; margin-bottom:14px; }
+    .auth-tab { flex:1; text-align:center; padding:9px; border-radius:9px; font-size:13.5px; font-weight:600; color:var(--text-muted); cursor:pointer; border:none; background:transparent; }
+    .auth-tab.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#070b14; }
 
     .sticky-header { position:sticky; top:0; z-index:50; background:rgba(7,11,20,.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
     .topbar { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -141,6 +152,41 @@
   <div id="app-bg-overlay"></div>
   <div id="print-container"></div>
 
+  <!-- AUTH SCREEN (LOGIN / SIGN UP + CLOUD SYNC) -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="emoji">📖</div>
+        <h2>Huyền Dịch AI</h2>
+        <div class="text-muted">Đăng nhập để đồng bộ các bộ truyện dịch trên mọi máy</div>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Đăng nhập (Login)</button>
+        <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Đăng ký (Sign Up)</button>
+      </div>
+      <div id="auth-msg" class="alert" style="display:none;"></div>
+      <label>Tên đăng nhập (Username)</label>
+      <input type="text" id="auth-username" placeholder="VD: admin" autocomplete="username" onkeydown="if(event.key==='Enter') handleAuthSubmit();" />
+      <label>Mật khẩu (Password)</label>
+      <input type="password" id="auth-password" placeholder="Nhập mật khẩu..." autocomplete="current-password" onkeydown="if(event.key==='Enter') handleAuthSubmit();" />
+      <div id="auth-confirm-wrap" style="display:none;">
+        <label>Nhập lại mật khẩu</label>
+        <input type="password" id="auth-password2" placeholder="Xác nhận mật khẩu..." autocomplete="new-password" onkeydown="if(event.key==='Enter') handleAuthSubmit();" />
+      </div>
+      <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="auth-remember" checked style="width:auto;" />
+        <span class="text-muted">Ghi nhớ đăng nhập trên máy này</span>
+      </div>
+      <button type="button" class="btn btn-primary mt-16" id="btn-auth-submit" onclick="handleAuthSubmit()">🔐 Đăng Nhập</button>
+      <details style="margin-top:14px;">
+        <summary class="text-muted" style="cursor:pointer;">☁️ Link Đồng bộ Đám mây (Firebase Realtime DB)</summary>
+        <div style="margin-top:8px;">
+          <input type="url" id="auth-cloud-url" placeholder="https://ten-du-an-default-rtdb.firebaseio.com" />
+        </div>
+      </details>
+    </div>
+  </div>
+
   <!-- STICKY HEADER & WORKSPACE TOOLBAR -->
   <div class="sticky-header">
     <div class="topbar">
@@ -171,7 +217,10 @@
           <div style="font-size:15.5px; font-weight:800; color:#fde68a;">📚 Kho Dự Án Dịch Convert</div>
           <div class="text-muted" id="proj-summary">Biên tập sắc hiệp nón xanh • Bám sát nguyên tác • Nhất quán nhân vật</div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="switchView('import')">📥 Nạp File / Truyện Mới</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-quick-sync" style="display:none;" onclick="manualCloudSync()">☁️ Đồng bộ</button>
+          <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="switchView('import')">📥 Nạp Truyện</button>
+        </div>
       </div>
     </div>
     <div id="projects-list"></div>
@@ -182,7 +231,7 @@
     <div class="card">
       <div class="card-title">📥 Nạp File Convert Dung Lượng Lớn (TXT, DOCX, EPUB, MOBI, PDF)</div>
       <p class="text-muted" style="margin-top:0; line-height:1.5;">
-        Hỗ trợ file truyện rất dài (tự động tách các chương dài trên 3.000–4.000 từ thành phần <code>(1)</code>, <code>(2)</code>...). Nếu tách nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
+        Hỗ trợ file truyện rất dài (tự tách chương dài trên 3.000–4.000 từ thành phần <code>(1)</code>, <code>(2)</code>...). Nếu tách nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
       </p>
 
       <label style="margin-top:4px;">Chế độ nạp</label>
@@ -315,8 +364,23 @@
     </div>
   </div>
 
-  <!-- VIEW 4: SETTINGS -->
+  <!-- VIEW 4: SETTINGS (ACCOUNT + CLOUD + MULTI-AI) -->
   <div id="view-settings" class="view">
+    <div class="card">
+      <div class="card-title">👤 Tài Khoản & Đồng Bộ Đám Mây</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>Đang đăng nhập: <b id="set-current-user" style="color:var(--accent);"></b></div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="logoutAccount()">🚪 Đăng xuất</button>
+      </div>
+      <label style="margin-top:0;">☁️ Link Firebase Realtime Database (Đồng bộ mọi máy)</label>
+      <input type="url" id="set-cloud-url" placeholder="https://ten-du-an-default-rtdb.firebaseio.com" />
+      <div class="row mt-8">
+        <button type="button" class="btn btn-success btn-sm" onclick="saveCloudAndSync()">☁️ Lưu & Đồng Bộ Ngay</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openChangePassPrompt()">🔑 Đổi Mật Khẩu</button>
+      </div>
+      <div id="cloud-sync-msg" class="alert mt-8" style="display:none;"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">🤖 Nhà Cung Cấp AI & Kho Key</div>
       <label style="margin-top:0;">Chọn Nền Tảng AI</label>
@@ -369,16 +433,12 @@
     </div>
 
     <div class="card">
-      <div class="card-title">☁️ Đồng Bộ Firebase & Sao Lưu Dữ Liệu</div>
-      <label style="margin-top:0;">Link Firebase Realtime Database (tùy chọn)</label>
-      <input type="url" id="set-cloud-url" placeholder="https://ten-du-an-default-rtdb.firebaseio.com" />
-      <div class="row mt-8">
-        <button type="button" class="btn btn-success btn-sm" onclick="saveCloudAndSync()">☁️ Lưu & Đồng Bộ</button>
+      <div class="card-title">🛡️ Sao Lưu & Khôi Phục Thủ Công (.JSON)</div>
+      <div class="row">
         <button type="button" class="btn btn-secondary btn-sm" onclick="exportFullBackup()">📦 Tải Backup (.JSON)</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('import-backup-file').click()">📥 Khôi Phục</button>
         <input type="file" id="import-backup-file" accept=".json" style="display:none;" onchange="importFullBackup(event)" />
       </div>
-      <div id="cloud-sync-msg" class="alert mt-8" style="display:none;"></div>
     </div>
   </div>
 
@@ -572,7 +632,7 @@
     </div>
   </div>
   <script>
-    const DEFAULT_CLOUD_DB_URL = "";
+    const DEFAULT_CLOUD_DB_URL = "https://truyencuatoi-a7a8a-default-rtdb.asia-southeast1.firebasedatabase.app";
     const MAX_API_KEYS = 10;
 
     if (typeof pdfjsLib !== 'undefined') {
@@ -621,7 +681,30 @@
       colab: ''
     };
 
-    // ============== 1. STORAGE (INDEXEDDB + LOCALSTORAGE + CLOUD) ==============
+    // ============== 1. SHA-256 & STORAGE ==============
+    function sha256(ascii) {
+      function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const mw = Math.pow(2, 32), words = [], abl = ascii.length * 8;
+      let res = '', hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [], pc = k.length, ic = {};
+      for (let c = 2; pc < 64; c++) { if (!ic[c]) { for (let i = 0; i < 313; i += c) ic[i] = c; hash[pc] = (Math.pow(c, .5) * mw) | 0; k[pc++] = (Math.pow(c, 1 / 3) * mw) | 0; } }
+      ascii += '\x80'; while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+      words[words.length] = (abl / mw) | 0; words[words.length] = abl;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oh = hash; hash = hash.slice(0, 8);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+          const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+          const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0;
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oh[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) { const b = (hash[i] >> (j * 8)) & 255; res += (b < 16 ? '0' : '') + b.toString(16); }
+      return res;
+    }
+
+    const LS_SESSION = 'hd_session_v1', LS_CLOUD_URL = 'hd_cloud_url_v1';
     const DB = {
       p: null,
       open() {
@@ -646,11 +729,18 @@
       }
     };
 
+    let authMode = 'login', currentUser = null, localUsers = {};
     let projects = [];
-    let settings = { provider: 'gemini', providerConfigs: {}, apiKey: '', apiKeys: [], activeKeyIndex: 0, autoModelFallback: true, model: 'gemini-3.8-flash', customModel: '', baseUrl: '', temperature: 0.65, theme: 'dark', fontSize: 18, fontFamily: 'serif', bgImage: '', bgBlur: 6, bgOverlay: 82, cloudUrl: DEFAULT_CLOUD_DB_URL };
+    let settings = { provider: 'gemini', providerConfigs: {}, apiKey: '', apiKeys: [], activeKeyIndex: 0, autoModelFallback: true, model: 'gemini-3.8-flash', customModel: '', baseUrl: '', temperature: 0.65, theme: 'dark', fontSize: 18, fontFamily: 'serif', bgImage: '', bgBlur: 6, bgOverlay: 82 };
     let currentProjId = null, currentChapIdx = 0;
     let showRawConvert = false, subbarVisible = true, keysVisible = false, batchCancelled = false;
     let importedFileTexts = [], pendingImportCover = '', autosaveTimer = null, cloudTimer = null;
+
+    function getCloudUrl() {
+      let saved = ''; try { saved = (localStorage.getItem(LS_CLOUD_URL) || '').trim(); } catch (e) {}
+      const raw = saved || DEFAULT_CLOUD_DB_URL.trim();
+      return raw ? raw.replace(/\/+$/, '') : '';
+    }
 
     function flashAutoSave(txt = '✓ Đã lưu tự động') {
       const el = document.getElementById('autosave-indicator'); if (!el) return;
@@ -659,65 +749,217 @@
     }
 
     async function persistAll() {
-      await DB.set('hd_projects', projects);
-      await DB.set('hd_settings', settings);
-      try { localStorage.setItem('hd_settings_ls', JSON.stringify(settings)); } catch (e) {}
+      if (!currentUser) return;
+      await DB.set('hd_user_data_' + currentUser, { projects, settings, updatedAt: Date.now() });
+      try { localStorage.setItem('hd_u_' + currentUser + '_settings', JSON.stringify(settings)); } catch (e) {}
       flashAutoSave('✓ Đã lưu tự động');
-      if (getCloudUrl()) { clearTimeout(cloudTimer); cloudTimer = setTimeout(() => pushCloud(false), 1500); }
+      if (getCloudUrl()) { clearTimeout(cloudTimer); cloudTimer = setTimeout(() => pushCloud(false), 2000); }
     }
 
-    function getCloudUrl() { return (settings.cloudUrl || '').trim().replace(/\/+$/, ''); }
     async function pushCloud(showAlert = false) {
-      const url = getCloudUrl(); if (!url) return false;
+      const url = getCloudUrl(); if (!url || !currentUser) return false;
       try {
-        const resp = await fetch(`${url}/huyendich_data.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projects, settings, updatedAt: Date.now() }) });
+        const payload = { passHash: localUsers[currentUser]?.passHash || '', projects, settings, updatedAt: Date.now() };
+        const resp = await fetch(`${url}/huyendich_users/${encodeURIComponent(currentUser)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         flashAutoSave('☁️ Đã đồng bộ Cloud'); return true;
-      } catch (e) { if (showAlert) showCloudMsg('❌ Lỗi đồng bộ: ' + e.message, 'alert-err'); return false; }
+      } catch (e) { if (showAlert) showCloudMsg('❌ Lỗi đồng bộ Cloud: ' + e.message, 'alert-err'); return false; }
     }
-    async function saveCloudAndSync() {
-      settings.cloudUrl = document.getElementById('set-cloud-url').value.trim().replace(/\/+$/, '');
-      await persistAll();
-      if (!settings.cloudUrl) return showCloudMsg('Đã tắt đồng bộ Cloud (lưu trên máy).', 'alert-warn');
-      showCloudMsg('⏳ Đang đồng bộ 2 chiều...', 'alert-warn');
+
+    async function fetchCloudUser(username) {
+      const url = getCloudUrl(); if (!url) return null;
+      const resp = await fetch(`${url}/huyendich_users/${encodeURIComponent(username)}.json`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    }
+
+    function mergeProjectsById(localArr, cloudArr) {
+      const map = new Map();
+      (localArr || []).forEach(p => map.set(p.id, p));
+      (cloudArr || []).forEach(cp => {
+        const lp = map.get(cp.id);
+        if (!lp) map.set(cp.id, cp);
+        else {
+          const cDone = (cp.chapters || []).filter(x => x.isTranslated).length;
+          const lDone = (lp.chapters || []).filter(x => x.isTranslated).length;
+          if (cDone > lDone || (cDone === lDone && (cp.updatedAt || 0) > (lp.updatedAt || 0))) map.set(cp.id, cp);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    // ============== 2. AUTHENTICATION (admin / Dan9624 + SIGN UP) ==============
+    async function ensureDefaultAdmin() {
+      let lsUsers = {}; try { lsUsers = JSON.parse(localStorage.getItem('hd_users_index') || '{}'); } catch (e) {}
+      localUsers = (await DB.get('hd_users_index')) || lsUsers || {};
+      if (!localUsers['admin']) {
+        localUsers['admin'] = { passHash: sha256(atob('RGFuOTYyNA==')), createdAt: Date.now() };
+        await DB.set('hd_users_index', localUsers);
+        try { localStorage.setItem('hd_users_index', JSON.stringify(localUsers)); } catch (e) {}
+      }
+    }
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+      document.getElementById('auth-confirm-wrap').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('btn-auth-submit').textContent = mode === 'login' ? '🔐 Đăng Nhập' : '✨ Tạo Tài Khoản Mới';
+      document.getElementById('auth-msg').style.display = 'none';
+    }
+    function showAuthMsg(m, c) { const b = document.getElementById('auth-msg'); b.className = 'alert ' + c; b.textContent = m; b.style.display = 'block'; }
+
+    async function handleAuthSubmit() {
+      const usernameRaw = document.getElementById('auth-username').value.trim().toLowerCase();
+      const pass = document.getElementById('auth-password').value;
+      const pass2 = document.getElementById('auth-password2').value;
+      const cloudUrlInput = document.getElementById('auth-cloud-url').value.trim();
+      if (cloudUrlInput) try { localStorage.setItem(LS_CLOUD_URL, cloudUrlInput.replace(/\/+$/, '')); } catch (e) {}
+      if (!/^[a-z0-9_]{3,24}$/.test(usernameRaw)) return showAuthMsg('Tên đăng nhập phải từ 3–24 ký tự (chữ cái, số hoặc _).', 'alert-err');
+      if (pass.length < 4) return showAuthMsg('Mật khẩu phải có ít nhất 4 ký tự.', 'alert-err');
+
+      const passHash = sha256(pass), btn = document.getElementById('btn-auth-submit'); btn.disabled = true;
       try {
-        const resp = await fetch(`${settings.cloudUrl}/huyendich_data.json`);
-        if (resp.ok) {
-          const cd = await resp.json();
-          if (cd && Array.isArray(cd.projects)) {
-            const map = new Map(); projects.forEach(p => map.set(p.id, p));
-            cd.projects.forEach(cp => {
-              const lp = map.get(cp.id);
-              if (!lp || (cp.updatedAt || 0) > (lp.updatedAt || 0)) map.set(cp.id, cp);
-            });
-            projects = Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        await ensureDefaultAdmin();
+        const cloudUrl = getCloudUrl();
+        if (authMode === 'signup') {
+          if (pass !== pass2) { btn.disabled = false; return showAuthMsg('Mật khẩu nhập lại không khớp!', 'alert-err'); }
+          if (localUsers[usernameRaw]) { btn.disabled = false; return showAuthMsg('Tên đăng nhập này đã tồn tại trên máy!', 'alert-err'); }
+          if (cloudUrl) {
+            showAuthMsg('☁️ Đang kiểm tra tài khoản trên Đám mây...', 'alert-warn');
+            try {
+              const ex = await fetchCloudUser(usernameRaw);
+              if (ex) { btn.disabled = false; return showAuthMsg('Tên đăng nhập này đã có trên Đám mây!', 'alert-err'); }
+            } catch (e) { console.warn('Cloud check skipped:', e); }
+          }
+          localUsers[usernameRaw] = { passHash, createdAt: Date.now() };
+          await DB.set('hd_users_index', localUsers);
+          try { localStorage.setItem('hd_users_index', JSON.stringify(localUsers)); } catch (e) {}
+          await completeLogin(usernameRaw, null, true);
+        } else {
+          let cloudData = null;
+          if (cloudUrl) {
+            showAuthMsg('☁️ Đang kết nối Đám mây để kiểm tra & đồng bộ...', 'alert-warn');
+            try { cloudData = await fetchCloudUser(usernameRaw); } catch (e) { console.warn('Cloud fetch skipped:', e); }
+          }
+          if (cloudData && cloudData.passHash) {
+            if (cloudData.passHash !== passHash) { btn.disabled = false; return showAuthMsg('❌ Sai mật khẩu!', 'alert-err'); }
+            localUsers[usernameRaw] = { passHash, createdAt: Date.now() };
+            await DB.set('hd_users_index', localUsers);
+            try { localStorage.setItem('hd_users_index', JSON.stringify(localUsers)); } catch (e) {}
+            await completeLogin(usernameRaw, cloudData, false);
+          } else if (localUsers[usernameRaw]) {
+            if (localUsers[usernameRaw].passHash !== passHash) { btn.disabled = false; return showAuthMsg('❌ Sai mật khẩu!', 'alert-err'); }
+            await completeLogin(usernameRaw, cloudData, true);
+          } else {
+            btn.disabled = false; return showAuthMsg('❌ Tài khoản không tồn tại. Hãy bấm tab Đăng ký (Sign Up)!', 'alert-err');
+          }
+        }
+      } catch (err) { showAuthMsg('❌ Lỗi: ' + err.message, 'alert-err'); } finally { btn.disabled = false; }
+    }
+
+    async function completeLogin(username, cloudData = null, shouldPushAfter = false) {
+      currentUser = username;
+      const remember = document.getElementById('auth-remember').checked;
+      try { if (remember) localStorage.setItem(LS_SESSION, username); else localStorage.removeItem(LS_SESSION); } catch (e) {}
+
+      const localBundle = await DB.get('hd_user_data_' + username);
+      let localProjs = localBundle?.projects || [];
+      let localSet = localBundle?.settings || null;
+      if (!localSet) { try { localSet = JSON.parse(localStorage.getItem('hd_u_' + username + '_settings') || 'null'); } catch (e) {} }
+
+      // Migrate v1.0 / v1.1 projects into admin automatically so nothing is lost
+      if (username === 'admin') {
+        const legProjs = await DB.get('hd_projects');
+        if (Array.isArray(legProjs) && legProjs.length) localProjs = mergeProjectsById(localProjs, legProjs);
+        if (!localSet) {
+          const legSet = await DB.get('hd_settings');
+          let legLs = null; try { legLs = JSON.parse(localStorage.getItem('hd_settings_ls') || 'null'); } catch (e) {}
+          localSet = legSet || legLs;
+        }
+      }
+
+      if (cloudData) {
+        projects = mergeProjectsById(localProjs, cloudData.projects || []);
+        settings = Object.assign({}, settings, cloudData.settings || {}, localSet || {});
+        if (!(settings.apiKeys || []).length && !settings.apiKey && cloudData.settings) {
+          if (Array.isArray(cloudData.settings.apiKeys)) settings.apiKeys = cloudData.settings.apiKeys;
+          else if (cloudData.settings.apiKey) settings.apiKey = cloudData.settings.apiKey;
+          if (cloudData.settings.providerConfigs) settings.providerConfigs = cloudData.settings.providerConfigs;
+        }
+      } else {
+        projects = localProjs;
+        settings = Object.assign({}, settings, localSet || {});
+      }
+
+      normalizeKeys();
+      await persistAll();
+      if (shouldPushAfter && getCloudUrl()) pushCloud(false);
+      document.getElementById('auth-screen').classList.add('hidden');
+      hydrateUIAfterLogin();
+    }
+
+    function logoutAccount() {
+      if (!confirm('Bạn muốn đăng xuất khỏi tài khoản này?')) return;
+      try { localStorage.removeItem(LS_SESSION); } catch (e) {}
+      currentUser = null; currentProjId = null; projects = [];
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-msg').style.display = 'none';
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    async function openChangePassPrompt() {
+      const oldP = prompt('Nhập mật khẩu hiện tại:'); if (!oldP) return;
+      if (sha256(oldP) !== localUsers[currentUser]?.passHash) return alert('❌ Mật khẩu hiện tại không đúng!');
+      const newP = prompt('Nhập mật khẩu mới (ít nhất 4 ký tự):'); if (!newP || newP.length < 4) return alert('Mật khẩu mới quá ngắn!');
+      localUsers[currentUser].passHash = sha256(newP);
+      await DB.set('hd_users_index', localUsers);
+      try { localStorage.setItem('hd_users_index', JSON.stringify(localUsers)); } catch (e) {}
+      if (getCloudUrl()) await pushCloud(false);
+      alert('✅ Đã đổi mật khẩu thành công!');
+    }
+
+    async function saveCloudAndSync() {
+      const val = document.getElementById('set-cloud-url').value.trim().replace(/\/+$/, '');
+      try { localStorage.setItem(LS_CLOUD_URL, val); } catch (e) {}
+      document.getElementById('auth-cloud-url').value = val;
+      if (!val) { showCloudMsg('Đã tắt đồng bộ Cloud (chỉ lưu trên máy).', 'alert-warn'); updateQuickSyncBtn(); return; }
+      await manualCloudSync();
+    }
+
+    async function manualCloudSync() {
+      const url = getCloudUrl(); if (!url) return showCloudMsg('Chưa dán Link Firebase!', 'alert-err');
+      showCloudMsg('⏳ Đang đồng bộ 2 chiều với Đám mây...', 'alert-warn');
+      try {
+        const cd = await fetchCloudUser(currentUser);
+        if (cd) {
+          projects = mergeProjectsById(projects, cd.projects || []);
+          if (!(settings.apiKeys || []).length && !settings.apiKey && cd.settings) {
+            if (Array.isArray(cd.settings.apiKeys)) settings.apiKeys = cd.settings.apiKeys;
+            else if (cd.settings.apiKey) settings.apiKey = cd.settings.apiKey;
+            if (cd.settings.providerConfigs) settings.providerConfigs = cd.settings.providerConfigs;
+            normalizeKeys(); syncProviderUI();
           }
         }
         await persistAll();
-        if (await pushCloud(true)) { renderProjectsList(); showCloudMsg(`✅ Đồng bộ thành công (${projects.length} dự án)!`, 'alert-ok'); }
+        if (await pushCloud(true)) { renderProjectsList(); showCloudMsg(`✅ Đồng bộ xong! Hiện có ${projects.length} bộ truyện.`, 'alert-ok'); }
       } catch (e) { showCloudMsg('❌ Lỗi đồng bộ: ' + e.message, 'alert-err'); }
+      updateQuickSyncBtn();
     }
-    function showCloudMsg(m, c) { const b = document.getElementById('cloud-sync-msg'); b.className = 'alert mt-8 ' + c; b.textContent = m; b.style.display = 'block'; }
+    function showCloudMsg(m, c) { const b = document.getElementById('cloud-sync-msg'); if (!b) return; b.className = 'alert mt-8 ' + c; b.textContent = m; b.style.display = 'block'; }
+    function updateQuickSyncBtn() { const b = document.getElementById('btn-quick-sync'); if (b) b.style.display = getCloudUrl() ? 'inline-flex' : 'none'; }
 
-    // ============== 2. LARGE FILE EXTRACTOR (TXT, DOCX, EPUB, MOBI, PDF) ==============
+    // ============== 3. LARGE FILE EXTRACTOR (TXT, DOCX, EPUB, MOBI, PDF) ==============
     async function extractPdfText(file, onProgress) {
       if (typeof pdfjsLib === 'undefined') throw new Error('Cần mạng để tải PDF.js đọc file .PDF!');
       const buf = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
       const pages = [];
       for (let i = 1; i <= pdf.numPages; i++) {
-        if (onProgress && (i === 1 || i % 10 === 0 || i === pdf.numPages)) {
-          onProgress(`⏳ Đang đọc PDF "${file.name}": trang ${i}/${pdf.numPages}...`);
-        }
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        let line = '', lastY = null;
-        const pageLines = [];
+        if (onProgress && (i === 1 || i % 10 === 0 || i === pdf.numPages)) onProgress(`⏳ Đang đọc PDF "${file.name}": trang ${i}/${pdf.numPages}...`);
+        const page = await pdf.getPage(i), content = await page.getTextContent();
+        let line = '', lastY = null; const pageLines = [];
         content.items.forEach(it => {
-          if (lastY !== null && Math.abs(it.transform[5] - lastY) > 5) {
-            if (line.trim()) pageLines.push(line.trim());
-            line = '';
-          }
+          if (lastY !== null && Math.abs(it.transform[5] - lastY) > 5) { if (line.trim()) pageLines.push(line.trim()); line = ''; }
           line += (line && !line.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str;
           lastY = it.transform[5];
         });
@@ -747,8 +989,7 @@
           for (let bit = 15; bit >= 1; bit--) if (extraFlags & (1 << bit)) { let p = ed, v = 0, sh = 0; while (p > st) { const b = bytes[--p]; v |= (b & 0x7F) << sh; sh += 7; if (b & 0x80) break; } if (v > 0 && ed - v >= st) ed -= v; }
           if ((extraFlags & 1) && ed > st) { const mb = (bytes[ed - 1] & 3) + 1; if (ed - mb >= st) ed -= mb; }
         }
-        const sl = bytes.subarray(st, ed);
-        let recOut;
+        const sl = bytes.subarray(st, ed); let recOut;
         if (comp === 1) recOut = sl;
         else {
           const out = []; let j = 0;
@@ -886,7 +1127,7 @@
       return chunks;
     }
 
-    // ============== 3. IMPORT VIEW ==============
+    // ============== 4. IMPORT VIEW ==============
     function populateImportProjects() {
       const sel = document.getElementById('imp-target-project');
       sel.innerHTML = `<option value="new">✨ Tạo Dự Án Dịch Mới</option>` +
@@ -966,7 +1207,7 @@
       openProject(currentProjId);
     }
 
-    // ============== 4. MULTI-AI ENGINE ==============
+    // ============== 5. MULTI-AI ENGINE ==============
     function getActiveProvider() { return settings.provider || 'gemini'; }
     function ensureProviderConfigs() {
       if (!settings.providerConfigs || typeof settings.providerConfigs !== 'object') settings.providerConfigs = {};
@@ -1124,7 +1365,7 @@
       throw new Error(`Tất cả Key/Model của ${provider.toUpperCase()} đều bị giới hạn. Chi tiết: ${lastErr?.message || ''}`);
     }
 
-    // ============== 5. TRANSLATION PROMPT ENGINE ==============
+    // ============== 6. TRANSLATION PROMPT ENGINE ==============
     function buildTranslateSystemPrompt(proj) {
       const g = proj.genre || '';
       let genreStyle = '';
@@ -1158,7 +1399,7 @@
 ${genreStyle}
 
 ⚠️ LUẬT THÉP BIÊN TẬP:
-1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc (KHÔNG tóm tắt, KHÔNG bịa thêm tình tiết ngoài nguyên tác). Chỉ sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng") cho thuần Việt, hay và mượt.
+1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc (KHÔNG tóm tắt, KHÔNG bịa thêm tình tiết ngoài nguyên tác). Chỉ sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng", "hướng về ta cười" → "mỉm cười nhìn ta") cho thuần Việt, hay và mượt.
 2. ĐẠI TỪ NGÔI THỨ BA CHO NHÂN VẬT NỮ (TUYỆT ĐỐI): Trong toàn bộ lời kể ở ngôi thứ ba, CHỈ ĐƯỢC DÙNG "nàng" (hoặc tên riêng / chức danh) để chỉ mọi nhân vật nữ. TUYỆT ĐỐI CẤM DÙNG "bà ta", "cô ấy", "cô ta", "bà ấy".
 3. ${mcRule}
 4. ${spicyRule}
@@ -1168,13 +1409,13 @@ ${genreStyle}
 6. ĐỒNG BỘ XƯNG HÔ & CẬP NHẬT NHÂN VẬT MỚI: Bám sát bảng nhân vật & xưng hô bên dưới. Nếu có nhân vật mới xuất hiện trong chương này, xác định rõ vai trò/quan hệ và trả về trong "touchedCharacters" để tự động bổ sung vào hệ thống có sẵn.${glossaryBlock}${charBlock}`;
     }
 
-    // ============== 6. PROJECTS & WORKSPACE ==============
+    // ============== 7. PROJECTS & WORKSPACE ==============
     function getProj() { return projects.find(p => p.id === currentProjId) || null; }
 
     function renderProjectsList() {
       const c = document.getElementById('projects-list');
       if (!projects.length) {
-        c.innerHTML = `<div class="card" style="text-align:center; padding:34px 16px;"><div style="font-size:40px; margin-bottom:10px;">📖</div><div class="card-title" style="justify-content:center;">Chưa có dự án dịch nào</div><p class="text-muted">Bấm <b>📥 Nạp File / Truyện Mới</b> để tải lên file .TXT, .DOCX, .EPUB, .MOBI hoặc .PDF!</p></div>`;
+        c.innerHTML = `<div class="card" style="text-align:center; padding:34px 16px;"><div style="font-size:40px; margin-bottom:10px;">📖</div><div class="card-title" style="justify-content:center;">Chưa có dự án dịch nào</div><p class="text-muted">Bấm <b>📥 Nạp Truyện</b> để tải lên file .TXT, .DOCX, .EPUB, .MOBI hoặc .PDF!</p></div>`;
         return;
       }
       c.innerHTML = projects.map(p => {
@@ -1405,7 +1646,7 @@ ${ch.rawContent}
       }
     }
 
-    // ============== 7. CHARACTER ROSTER & PARTIAL SCAN (2-3 MIN) ==============
+    // ============== 8. CHARACTER ROSTER & PARTIAL SCAN (2-3 MIN) ==============
     function openCharBibleModal() {
       const p = getProj(); if (!p) return;
       document.getElementById('char-edit-form').style.display = 'none';
@@ -1534,7 +1775,7 @@ ${ch.rawContent}
       finally { btn.disabled = false; btn.textContent = '🔍 Bắt Đầu Quét'; }
     }
 
-    // ============== 8. CHAPTERS, EDIT, SEARCH & RULES MODALS ==============
+    // ============== 9. CHAPTERS, EDIT, SEARCH & RULES MODALS ==============
     function openChaptersModal() {
       const p = getProj(); if (!p) return;
       document.getElementById('chapters-list-body').innerHTML = p.chapters.map((c, i) => `
@@ -1656,7 +1897,7 @@ ${ch.rawContent}
       await persistAll(); renderProjectsList(); closeModal('modal-rules');
     }
 
-    // ============== 9. EXPORTERS (WITH EPUB COVER + TOC) ==============
+    // ============== 10. EXPORTERS (WITH EPUB COVER + TOC) ==============
     function safeFilename(n) { return (n || 'truyen').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80) || 'truyen'; }
     function dlBlob(blob, fn) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(u); }, 1000); }
     function escapeXml(s) { return String(s || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
@@ -1764,14 +2005,16 @@ ${ch.rawContent}
       dlBlob(new Blob([out], { type: 'application/x-mobipocket-ebook' }), `${safeFilename(p.title)}.mobi`); closeModal('modal-export');
     }
 
-    // ============== 10. SETTINGS, STYLE & INIT ==============
-    function exportFullBackup() { dlBlob(new Blob([JSON.stringify({ version: 1, projects, settings: { ...settings, apiKey: '', apiKeys: [], providerConfigs: {} } }, null, 2)], { type: 'application/json' }), `HuyenDichAI_Backup_${new Date().toISOString().slice(0, 10)}.json`); }
+    // ============== 11. BACKUP, STYLE & SETTINGS ==============
+    function exportFullBackup() { dlBlob(new Blob([JSON.stringify({ version: 2, user: currentUser, projects, settings: { ...settings, apiKey: '', apiKeys: [], providerConfigs: {} } }, null, 2)], { type: 'application/json' }), `HuyenDichAI_${currentUser}_Backup_${new Date().toISOString().slice(0, 10)}.json`); }
     function importFullBackup(e) {
       const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
       r.onload = async () => {
         try {
           const d = JSON.parse(r.result); if (!Array.isArray(d.projects)) throw new Error('File không hợp lệ!');
-          projects = d.projects; await persistAll(); renderProjectsList(); alert('✅ Khôi phục xong!');
+          if (confirm(`Tìm thấy ${d.projects.length} bộ truyện. OK để GỘP thêm (Hủy để thay thế hoàn toàn).`)) projects = mergeProjectsById(projects, d.projects);
+          else projects = d.projects;
+          await persistAll(); renderProjectsList(); alert('✅ Khôi phục xong!');
         } catch (err) { alert('❌ ' + err.message); } e.target.value = '';
       }; r.readAsText(f);
     }
@@ -1889,7 +2132,7 @@ ${ch.rawContent}
         title.textContent = p ? p.title : 'Dịch & Đọc';
       } else {
         btn.style.display = 'none'; tb.style.display = 'none';
-        title.textContent = v === 'import' ? '📥 Nạp Truyện Convert' : v === 'settings' ? '⚙️ Cài Đặt AI' : '📖 Huyền Dịch AI';
+        title.textContent = v === 'import' ? '📥 Nạp Truyện Convert' : v === 'settings' ? '⚙️ Cài Đặt AI' : `📖 Huyền Dịch AI (${currentUser || ''})`;
       }
       if (v === 'projects') { renderProjectsList(); checkNoKeyBanner(); }
       if (v === 'import') populateImportProjects();
@@ -1905,22 +2148,36 @@ ${ch.rawContent}
     function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function formatParagraphs(t) { return String(t || '').split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join(''); }
 
-    async function initApp() {
-      const savedProjs = await DB.get('hd_projects');
-      if (Array.isArray(savedProjs)) projects = savedProjs;
-      let savedSet = await DB.get('hd_settings');
-      if (!savedSet) { try { savedSet = JSON.parse(localStorage.getItem('hd_settings_ls') || 'null'); } catch (e) {} }
-      if (savedSet) settings = Object.assign({}, settings, savedSet);
-      normalizeKeys();
+    function hydrateUIAfterLogin() {
+      document.getElementById('set-current-user').textContent = currentUser;
+      document.getElementById('set-cloud-url').value = getCloudUrl();
       document.getElementById('set-provider').value = getActiveProvider();
       document.getElementById('set-auto-fallback').checked = settings.autoModelFallback !== false;
       document.getElementById('set-temp').value = settings.temperature ?? 0.65;
       document.getElementById('temp-val').textContent = settings.temperature ?? 0.65;
-      document.getElementById('set-cloud-url').value = settings.cloudUrl || '';
-      syncProviderUI(); applyAppearance(); renderProjectsList(); checkNoKeyBanner();
+      syncProviderUI(); applyAppearance(); updateQuickSyncBtn();
+      renderProjectsList(); checkNoKeyBanner(); switchView('projects');
     }
 
-    initApp();
+    async function bootApp() {
+      try {
+        await ensureDefaultAdmin();
+        const sc = getCloudUrl();
+        document.getElementById('auth-cloud-url').value = sc;
+        let rem = null; try { rem = localStorage.getItem(LS_SESSION); } catch (e) {}
+        if (rem && localUsers[rem]) {
+          let cd = null; if (sc) { try { cd = await fetchCloudUser(rem); } catch (e) {} }
+          await completeLogin(rem, cd, false);
+        } else {
+          document.getElementById('auth-screen').classList.remove('hidden');
+        }
+      } catch (e) {
+        console.error(e);
+        document.getElementById('auth-screen').classList.remove('hidden');
+      }
+    }
+
+    bootApp();
   </script>
 </body>
 </html>
