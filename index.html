@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Huyền Dịch AI v1.2 - Biên Tập & Đồng Bộ Cloud</title>
+  <title>Huyền Dịch AI v1.3 - Gemini Helium & Đồng Bộ Cloud</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -47,7 +47,6 @@
       #print-container p { font-size:12pt; text-indent:1.5em; margin:0 0 10pt; text-align:justify; }
     }
 
-    /* Auth Screen */
     #auth-screen { position:fixed; inset:0; z-index:200; background:radial-gradient(circle at top,#1e293b 0%,#070b14 75%); display:flex; align-items:center; justify-content:center; padding:18px; overflow-y:auto; }
     #auth-screen.hidden { display:none; }
     .auth-card { width:100%; max-width:420px; background:rgba(17,24,39,.95); backdrop-filter:blur(18px); border:1px solid var(--border); border-radius:22px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.6); }
@@ -89,6 +88,7 @@
     .btn:disabled { opacity:.5; cursor:not-allowed; }
     .btn-primary { background:linear-gradient(135deg,#fbbf24,#d97706); color:#070b14; width:100%; box-shadow:0 4px 14px rgba(245,158,11,.25); }
     .btn-secondary { background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+    .btn-purple { background:linear-gradient(135deg,rgba(168,85,247,.28),rgba(99,102,241,.22)); color:#e9d5ff; border:1px solid rgba(168,85,247,.5); }
     .btn-pink { background:linear-gradient(135deg,rgba(236,72,153,.3),rgba(168,85,247,.25)); color:#fbcfe8; border:1px solid rgba(236,72,153,.5); }
     .btn-info { background:rgba(56,189,248,.18); color:#bae6fd; border:1px solid rgba(56,189,248,.4); }
     .btn-success { background:rgba(16,185,129,.2); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); }
@@ -209,13 +209,13 @@
   <!-- VIEW 1: PROJECTS LIST -->
   <div id="view-projects" class="view active">
     <div id="no-key-warning" class="alert alert-warn" style="display:none;">
-      ⚠️ Bạn chưa cấu hình <b>API Key / Link AI</b>. Vào mục <b>Cài đặt ⚙️</b> để dán Key (Gemini, Colab Qwen, DeepSeek, Groq, OpenAI) trước khi dịch nhé!
+      ⚠️ Bạn chưa cấu hình <b>API Key / Link AI</b>. Vào mục <b>Cài đặt ⚙️</b> để dán Key (Gemini Helium, Colab Qwen, DeepSeek, Groq, OpenAI) trước khi dịch nhé!
     </div>
     <div class="card" style="background:linear-gradient(135deg,rgba(236,72,153,.13),rgba(245,158,11,.1)); border-color:rgba(236,72,153,.3);">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <div>
           <div style="font-size:15.5px; font-weight:800; color:#fde68a;">📚 Kho Dự Án Dịch Convert</div>
-          <div class="text-muted" id="proj-summary">Biên tập sắc hiệp nón xanh • Bám sát nguyên tác • Nhất quán nhân vật</div>
+          <div class="text-muted" id="proj-summary">Biên tập tiểu thuyết mượt mà • Bám sát nguyên tác • Nhất quán nhân vật</div>
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-quick-sync" style="display:none;" onclick="manualCloudSync()">☁️ Đồng bộ</button>
@@ -243,7 +243,7 @@
 
         <label>Thể loại truyện (Quyết định văn phong & cách dùng từ)</label>
         <select id="imp-genre">
-          <option value="Đô Thị / Sắc Hiệp Hiện Đại">Đô Thị / Sắc Hiệp Hiện Đại (Tổng tài, thiếu gia, phòng riêng...)</option>
+          <option value="Đô Thị / Sắc Hiệp Hiện Đại">Đô Thị / Hiện Đại (Tổng tài, thiếu gia, phòng riêng...)</option>
           <option value="Cổ Trang / Kiếm Hiệp / Cung Đấu">Cổ Trang / Kiếm Hiệp / Cung Đấu (Công tử, nương tử, khuê phòng...)</option>
           <option value="Tiên Hiệp / Tu Tiên / Huyền Huyễn">Tiên Hiệp / Tu Tiên / Huyền Huyễn (Đạo hữu, bổn tọa, tiên tử, song tu...)</option>
         </select>
@@ -255,10 +255,10 @@
           <option value="modern_toi">Hiện đại dùng "tôi / anh" (trừ khi xưng hô riêng)</option>
         </select>
 
-        <label>Mức độ nhạy cảm & trau chuốt (Sắc hiệp)</label>
+        <label>Mức độ trau chuốt văn phong</label>
         <select id="imp-polish-level">
-          <option value="faithful_max" selected>🔥 Sắc hiệp tối đa — Dịch trực diện miêu tả cơ thể, cảnh quan hệ & từ tượng thanh (Không cắt xén)</option>
-          <option value="faithful_clean">Bám sát nguyên tác • Trau chuốt mượt mà, tiết chế cảnh 18+</option>
+          <option value="faithful_max" selected>🔥 Bám sát nguyên tác tối đa — Dịch đầy đủ miêu tả, cảm xúc & từ tượng thanh</option>
+          <option value="faithful_clean">Bám sát nguyên tác • Trau chuốt mượt mà, tiết chế tình tiết nhạy cảm</option>
         </select>
 
         <label>🖼️ Ảnh bìa truyện (Dùng cho thẻ Dự án & xuất file EPUB/PDF)</label>
@@ -323,7 +323,10 @@
         <div style="font-size:34px; margin-bottom:8px;">📝</div>
         <div class="card-title" style="justify-content:center;">Chương này chưa được dịch mượt</div>
         <p class="text-muted" id="ws-raw-preview-snippet" style="max-height:110px; overflow:hidden; margin-bottom:14px;"></p>
-        <button type="button" class="btn btn-primary" onclick="translateCurrentChapter()">✨ Dịch & Trau Chuốt Chương Này Ngay</button>
+        <div class="row">
+          <button type="button" class="btn btn-primary" onclick="translateCurrentChapter(false)">✨ Dịch & Trau Chuốt Chương Này</button>
+          <button type="button" class="btn btn-purple btn-sm" style="flex:0 0 auto;" onclick="translateCurrentChapter(true, true)">🎭 Dịch Mềm</button>
+        </div>
       </div>
 
       <div class="chap-body" id="ws-translated-body"></div>
@@ -350,7 +353,8 @@
 
         <div class="row">
           <button type="button" class="btn btn-primary" id="btn-translate-one" onclick="translateCurrentOrNext()">✨ Dịch Chương Tiếp Theo</button>
-          <button type="button" class="btn btn-secondary" style="flex:0 0 auto;" onclick="translateCurrentChapter(true)">🔄 Dịch Lại Chương Này</button>
+          <button type="button" class="btn btn-secondary" style="flex:0 0 auto;" onclick="translateCurrentChapter(true, false)">🔄 Dịch Lại</button>
+          <button type="button" class="btn btn-purple" style="flex:0 0 auto;" onclick="translateCurrentChapter(true, true)" title="Biên tập lại chương này bằng ngôn từ văn học tả ý mềm mại">🎭 Dịch Mềm</button>
         </div>
 
         <label style="margin-top:12px;">Dịch tự động nhiều chương liên tiếp (tự cập nhật Hồ sơ Nhân vật & Cốt truyện sau mỗi chương):</label>
@@ -385,16 +389,16 @@
       <div class="card-title">🤖 Nhà Cung Cấp AI & Kho Key</div>
       <label style="margin-top:0;">Chọn Nền Tảng AI</label>
       <select id="set-provider" onchange="onProviderChange()">
-        <option value="gemini">Google Gemini (Hỗ trợ 10 Key + Tự đổi Model)</option>
-        <option value="colab">Colab / Custom OpenAI-URL (Qwen, vLLM, Ollama, Ngrok — thoáng nhất cho 18+)</option>
-        <option value="deepseek">DeepSeek API (deepseek-chat — rất hợp dịch văn dài)</option>
+        <option value="gemini">Google Gemini (Hỗ trợ Gemini Helium + 10 Key + Tự đổi Model)</option>
+        <option value="colab">Colab / Custom OpenAI-URL (Qwen, vLLM, Ollama, Cloudflare/Ngrok)</option>
+        <option value="deepseek">DeepSeek API (deepseek-chat — dịch văn dài mượt)</option>
         <option value="groq">Groq (Qwen3, QwQ, Llama...)</option>
         <option value="openai">OpenAI (GPT-4.1 / GPT-4o...)</option>
       </select>
 
       <div id="provider-baseurl-wrap" style="display:none;">
-        <label>🌐 Base URL (Link Colab / Ngrok / Cloudflare / Endpoint)</label>
-        <input type="url" id="set-base-url" placeholder="VD: https://xxxx.ngrok-free.app/v1" />
+        <label>🌐 Base URL (Link Colab / Cloudflare / Ngrok / Endpoint)</label>
+        <input type="url" id="set-base-url" placeholder="VD: https://xxxx.trycloudflare.com/v1" />
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; margin-bottom:8px;">
@@ -415,12 +419,12 @@
       <select id="set-model" onchange="onModelSelectChange()"></select>
       <div id="custom-model-wrap" style="display:none;">
         <label>Nhập tên Model ID tùy chỉnh</label>
-        <input type="text" id="set-custom-model" placeholder="VD: Qwen/Qwen2.5-32B-Instruct..." />
+        <input type="text" id="set-custom-model" placeholder="VD: gemini-helium hoặc qwen2.5:14b..." />
       </div>
 
       <div id="gemini-fallback-wrap" style="margin-top:10px; display:flex; align-items:center; gap:8px;">
         <input type="checkbox" id="set-auto-fallback" checked style="width:auto;" />
-        <span class="text-muted" style="font-size:12px;">🔄 Tự đổi Model dự phòng khi hết quota (<code>3.8-flash</code> → <code>3.6-flash</code> → <code>3.5-flash-lite</code> → <code>4-hydrogen</code>)</span>
+        <span class="text-muted" style="font-size:12px;">🔄 Tự đổi Model dự phòng khi hết quota (<code>gemini-helium</code> → <code>3.8-flash</code> → <code>3.6-flash</code> → <code>3.5-flash-lite</code> → <code>4-hydrogen</code>)</span>
       </div>
 
       <label>Độ sáng tạo (Temperature — Dịch sát nên để 0.50–0.70: <span id="temp-val">0.65</span>)</label>
@@ -564,14 +568,14 @@
       </div>
       <label style="margin-top:0;">Thể loại</label>
       <select id="pr-genre">
-        <option value="Đô Thị / Sắc Hiệp Hiện Đại">Đô Thị / Sắc Hiệp Hiện Đại</option>
+        <option value="Đô Thị / Sắc Hiệp Hiện Đại">Đô Thị / Hiện Đại</option>
         <option value="Cổ Trang / Kiếm Hiệp / Cung Đấu">Cổ Trang / Kiếm Hiệp / Cung Đấu</option>
         <option value="Tiên Hiệp / Tu Tiên / Huyền Huyễn">Tiên Hiệp / Tu Tiên / Huyền Huyễn</option>
       </select>
-      <label>Mức độ nhạy cảm (Sắc hiệp)</label>
+      <label>Mức độ trau chuốt</label>
       <select id="pr-polish-level">
-        <option value="faithful_max">🔥 Sắc hiệp tối đa — Dịch trực diện, đầy đủ miêu tả & từ tượng thanh</option>
-        <option value="faithful_clean">Bám sát nguyên tác • Tiết chế cảnh 18+</option>
+        <option value="faithful_max">🔥 Bám sát nguyên tác tối đa — Đầy đủ miêu tả & từ tượng thanh</option>
+        <option value="faithful_clean">Bám sát nguyên tác • Tiết chế tình tiết nhạy cảm</option>
       </select>
       <label>Xưng hô Nam chính</label>
       <select id="pr-mc-pronoun">
@@ -641,7 +645,8 @@
 
     const PROVIDER_MODELS = {
       gemini: [
-        { v: 'gemini-3.8-flash', t: 'gemini-3.8-flash (Mới, dịch mượt)' },
+        { v: 'gemini-helium', t: 'gemini-helium (Mới nhất - Nhanh & tiết kiệm token, thay Hydrogen)' },
+        { v: 'gemini-3.8-flash', t: 'gemini-3.8-flash (Viết dài nhanh)' },
         { v: 'gemini-3.6-flash', t: 'gemini-3.6-flash (Nhanh, ổn định)' },
         { v: 'gemini-3.5-flash-lite', t: 'gemini-3.5-flash-lite (500 lượt/ngày)' },
         { v: 'gemini-3.1-pro-preview', t: 'gemini-3.1-pro-preview (Văn phong cực sâu)' },
@@ -649,15 +654,16 @@
         { v: 'custom', t: '✏️ Tự nhập mã Model khác...' }
       ],
       colab: [
-        { v: 'Qwen/Qwen2.5-32B-Instruct', t: 'Qwen/Qwen2.5-32B-Instruct' },
-        { v: 'Qwen/Qwen2.5-14B-Instruct', t: 'Qwen/Qwen2.5-14B-Instruct' },
-        { v: 'Qwen/Qwen3-32B', t: 'Qwen/Qwen3-32B' },
-        { v: 'qwen2.5:14b', t: 'qwen2.5:14b (Ollama)' },
+        { v: 'qwen2.5:14b', t: 'qwen2.5:14b (Ollama Colab T4)' },
+        { v: 'qwen2.5:7b', t: 'qwen2.5:7b (Ollama Colab siêu nhanh)' },
         { v: 'qwen3:32b', t: 'qwen3:32b (Ollama)' },
+        { v: 'Qwen/Qwen2.5-32B-Instruct', t: 'Qwen/Qwen2.5-32B-Instruct (vLLM)' },
+        { v: 'Qwen/Qwen2.5-14B-Instruct', t: 'Qwen/Qwen2.5-14B-Instruct (vLLM)' },
+        { v: 'Qwen/Qwen3-32B', t: 'Qwen/Qwen3-32B (vLLM)' },
         { v: 'custom', t: '✏️ Tự nhập tên Model Colab...' }
       ],
       deepseek: [
-        { v: 'deepseek-chat', t: 'deepseek-chat (V3 - Dịch cực hay & thoáng)' },
+        { v: 'deepseek-chat', t: 'deepseek-chat (V3 - Dịch mượt)' },
         { v: 'deepseek-reasoner', t: 'deepseek-reasoner (R1)' },
         { v: 'custom', t: '✏️ Tự nhập mã Model...' }
       ],
@@ -731,7 +737,7 @@
 
     let authMode = 'login', currentUser = null, localUsers = {};
     let projects = [];
-    let settings = { provider: 'gemini', providerConfigs: {}, apiKey: '', apiKeys: [], activeKeyIndex: 0, autoModelFallback: true, model: 'gemini-3.8-flash', customModel: '', baseUrl: '', temperature: 0.65, theme: 'dark', fontSize: 18, fontFamily: 'serif', bgImage: '', bgBlur: 6, bgOverlay: 82 };
+    let settings = { provider: 'gemini', providerConfigs: {}, apiKey: '', apiKeys: [], activeKeyIndex: 0, autoModelFallback: true, model: 'gemini-helium', customModel: '', baseUrl: '', temperature: 0.65, theme: 'dark', fontSize: 18, fontFamily: 'serif', bgImage: '', bgBlur: 6, bgOverlay: 82 };
     let currentProjId = null, currentChapIdx = 0;
     let showRawConvert = false, subbarVisible = true, keysVisible = false, batchCancelled = false;
     let importedFileTexts = [], pendingImportCover = '', autosaveTimer = null, cloudTimer = null;
@@ -788,7 +794,7 @@
       return Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     }
 
-    // ============== 2. AUTHENTICATION (admin / Dan9624 + SIGN UP) ==============
+    // ============== 2. AUTHENTICATION ==============
     async function ensureDefaultAdmin() {
       let lsUsers = {}; try { lsUsers = JSON.parse(localStorage.getItem('hd_users_index') || '{}'); } catch (e) {}
       localUsers = (await DB.get('hd_users_index')) || lsUsers || {};
@@ -867,7 +873,6 @@
       let localSet = localBundle?.settings || null;
       if (!localSet) { try { localSet = JSON.parse(localStorage.getItem('hd_u_' + username + '_settings') || 'null'); } catch (e) {} }
 
-      // Migrate v1.0 / v1.1 projects into admin automatically so nothing is lost
       if (username === 'admin') {
         const legProjs = await DB.get('hd_projects');
         if (Array.isArray(legProjs) && legProjs.length) localProjs = mergeProjectsById(localProjs, legProjs);
@@ -1207,14 +1212,14 @@
       openProject(currentProjId);
     }
 
-    // ============== 5. MULTI-AI ENGINE ==============
+    // ============== 5. MULTI-AI ENGINE (WITH GEMINI HELIUM) ==============
     function getActiveProvider() { return settings.provider || 'gemini'; }
     function ensureProviderConfigs() {
       if (!settings.providerConfigs || typeof settings.providerConfigs !== 'object') settings.providerConfigs = {};
       if (!settings.providerConfigs.gemini) {
         let gArr = Array.isArray(settings.apiKeys) ? settings.apiKeys.map(k => String(k || '').trim()).filter(Boolean) : [];
         if (!gArr.length && settings.apiKey) gArr = String(settings.apiKey).split(/[\n,;]+/).map(k => k.trim()).filter(Boolean);
-        settings.providerConfigs.gemini = { apiKeys: gArr.slice(0, MAX_API_KEYS), activeKeyIndex: Number(settings.activeKeyIndex || 0), model: settings.model || 'gemini-3.8-flash', customModel: settings.customModel || '', baseUrl: '' };
+        settings.providerConfigs.gemini = { apiKeys: gArr.slice(0, MAX_API_KEYS), activeKeyIndex: Number(settings.activeKeyIndex || 0), model: settings.model || 'gemini-helium', customModel: settings.customModel || '', baseUrl: '' };
       }
       ['colab', 'deepseek', 'groq', 'openai'].forEach(p => {
         if (!settings.providerConfigs[p]) settings.providerConfigs[p] = { apiKeys: [], activeKeyIndex: 0, model: PROVIDER_MODELS[p][0].v, customModel: '', baseUrl: PROVIDER_DEFAULT_URLS[p] || '' };
@@ -1242,7 +1247,7 @@
         try { await new Promise(r => setTimeout(r, 1200)); return await fetch(url, options); }
         catch (e2) {
           const prov = getActiveProvider().toUpperCase();
-          throw new Error(`Không thể kết nối tới ${prov}: ${e2.message}${prov === 'COLAB' ? ' (Kiểm tra link Ngrok/Cloudflare còn chạy & CORS chưa)' : ''}`);
+          throw new Error(`Không thể kết nối tới ${prov}: ${e2.message}${prov === 'COLAB' ? ' (Kiểm tra link Cloudflare/Ngrok còn chạy & CORS chưa)' : ''}`);
         }
       }
     }
@@ -1307,9 +1312,9 @@
 
     async function callSingleGemini({ apiKey, model, systemPrompt, userPrompt, useJsonSchema, customSchema }) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const isNew = /^gemini-(3\.[5-9]|4)/i.test(model), genConfig = { maxOutputTokens: 65536 };
+      const isNew = /^gemini-(3\.[5-9]|4|helium|hydrogen|carbon|neon|argon)/i.test(model), genConfig = { maxOutputTokens: 65536 };
       if (!isNew) genConfig.temperature = Math.min(1.0, Math.max(0.2, Number(settings.temperature) || 0.65));
-      if (/^gemini-(3|4)/i.test(model)) genConfig.thinkingConfig = { thinkingLevel: 'LOW', includeThoughts: false };
+      if (/^gemini-(3|4|helium|hydrogen|carbon|neon|argon)/i.test(model)) genConfig.thinkingConfig = { thinkingLevel: 'LOW', includeThoughts: false };
       const body = {
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }], generationConfig: genConfig,
         safetySettings: [
@@ -1326,10 +1331,10 @@
       const data = await resp.json();
       if (!resp.ok) { const msg = data?.error?.message || `HTTP ${resp.status}`; const err = new Error(`Lỗi Gemini (${model}): ${msg}`); err.isRotatable = isRotatableError(resp.status, msg); throw err; }
       const cand = data?.candidates?.[0];
-      if (!cand) throw new Error(`Máy chủ Google từ chối (${data?.promptFeedback?.blockReason || 'unknown'}). Gợi ý: với cảnh 18+ quá nặng, bạn có thể chuyển sang Colab Qwen hoặc DeepSeek trong Cài đặt ⚙️!`);
+      if (!cand) throw new Error(`Máy chủ Google từ chối (${data?.promptFeedback?.blockReason || 'unknown'}). Bạn có thể thử bấm nút "🎭 Dịch Mềm" để chuyển sang ngôn từ tả ý tinh tế hơn!`);
       const parts = cand?.content?.parts || [], outP = parts.filter(p => !p.thought && typeof p.text === 'string');
       const raw = (outP.length ? outP : parts).map(p => p.text || '').join('');
-      if (!raw) throw new Error(`Nội dung trống (${cand.finishReason || 'unknown'}).`);
+      if (!raw) throw new Error(`Nội dung trống (${cand.finishReason || 'unknown'}). Hãy thử bấm "🎭 Dịch Mềm" hoặc dịch lại!`);
       return useJsonSchema ? extractJson(raw) : raw.trim();
     }
 
@@ -1338,7 +1343,7 @@
       if (!keys.length) throw new Error(`Chưa nhập API Key cho ${provider.toUpperCase()} trong Cài đặt!`);
       const primaryModel = getActiveModel(); if (!primaryModel) throw new Error('Tên Model không hợp lệ.');
       const cfg = settings.providerConfigs[provider] || {};
-      const pool = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+      const pool = ['gemini-helium', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
       const chain = (provider === 'gemini' && settings.autoModelFallback !== false) ? [primaryModel, ...pool.filter(m => m !== primaryModel)] : [primaryModel];
       let startIdx = Number(cfg.activeKeyIndex || 0); if (startIdx < 0 || startIdx >= keys.length) startIdx = 0;
 
@@ -1366,15 +1371,15 @@
     }
 
     // ============== 6. TRANSLATION PROMPT ENGINE ==============
-    function buildTranslateSystemPrompt(proj) {
+    function buildTranslateSystemPrompt(proj, softMode = false) {
       const g = proj.genre || '';
       let genreStyle = '';
       if (g.includes('Đô Thị')) {
-        genreStyle = `THỂ LOẠI ĐÔ THỊ / SẮC HIỆP HIỆN ĐẠI: Dùng văn phong đô thị hiện đại sắc nét, tự nhiên (tổng tài, thiếu gia, thư ký, phu nhân, biệt thự, phòng riêng...). Nếu bối cảnh là bạn thân cùng giới hoặc kẻ thù cùng giới ở hiện đại có thể dùng "mày - tao"; TUYỆT ĐỐI KHÔNG dùng mày/tao giữa nam và nữ.`;
+        genreStyle = `THỂ LOẠI ĐÔ THỊ / HIỆN ĐẠI: Dùng văn phong đô thị hiện đại sắc nét, tự nhiên (tổng tài, thiếu gia, thư ký, phu nhân, biệt thự, phòng riêng...). Nếu bối cảnh là bạn thân cùng giới hoặc kẻ thù cùng giới ở hiện đại có thể dùng "mày - tao"; TUYỆT ĐỐI KHÔNG dùng mày/tao giữa nam và nữ.`;
       } else if (g.includes('Cổ Trang')) {
-        genreStyle = `THỂ LOẠI CỔ TRANG / KIẾM HIỆP / CUNG ĐẤU: Văn phong cổ phong mượt mà, Hán Việt tinh tế (công tử, tiểu thư, nương tử, phu quân, bổn vương, nô tỳ, khuê phòng, yếm đào...). TUYỆT ĐỐI KHÔNG dùng từ ngữ hiện đại và CẤM dùng "mày - tao".`;
+        genreStyle = `THỂ LOẠI CỔ TRANG / KIẾM HIỆP / CUNG ĐẤU: Văn phong cổ phong mượt mà, Hán Việt tinh tế (công tử, tiểu thư, nương tử, phu quân, bổn vương, nô tỳ, khuê phòng...). TUYỆT ĐỐI KHÔNG dùng từ ngữ hiện đại và CẤM dùng "mày - tao".`;
       } else {
-        genreStyle = `THỂ LOẠI TIÊN HIỆP / TU TIÊN / HUYỀN HUYỄN: Văn phong tu chân chuẩn mực (đạo hữu, tại hạ, bổn tọa, lão phu, sư tôn, sư muội, tiên tử, động phủ, song tu, nguyên âm, linh lực...). TUYỆT ĐỐI KHÔNG dùng từ ngữ hiện đại và CẤM dùng "mày - tao".`;
+        genreStyle = `THỂ LOẠI TIÊN HIỆP / TU TIÊN / HUYỀN HUYỄN: Văn phong tu chân chuẩn mực (đạo hữu, tại hạ, bổn tọa, lão phu, sư tôn, sư muội, tiên tử, động phủ, linh lực...). TUYỆT ĐỐI KHÔNG dùng từ ngữ hiện đại và CẤM dùng "mày - tao".`;
       }
 
       const mcRule = proj.mcPronoun === 'always_ta'
@@ -1383,26 +1388,25 @@
         ? `XƯNG HÔ NAM CHÍNH: Dùng "tôi" hoặc "anh" cho phù hợp bối cảnh hiện đại.`
         : `XƯNG HÔ NAM CHÍNH: Nếu trong bản convert gốc Nam chính kể chuyện hoặc tự xưng là "ta" (hoặc tại hạ/bổn tọa), BẮT BUỘC giữ nguyên xưng là "ta" (TUYỆT ĐỐI không tự ý đổi thành "tôi" hay "anh"!).`;
 
-      const spicyRule = proj.polishLevel === 'faithful_clean'
-        ? `Trau chuốt câu convert thành tiếng Việt mượt mà, tự nhiên, giữ nguyên đầy đủ mọi chi tiết của nguyên tác.`
-        : `CHẾ ĐỘ SẮC HIỆP TỐI ĐA (BÁM SÁT NGUYÊN TÁC — KHÔNG CẮT XÉN, KHÔNG TẨY TRẮNG):
-   - Đây là bản dịch tiểu thuyết hư cấu người lớn (nhân vật đều trưởng thành). TUYỆT ĐỐI KHÔNG tự ý cắt bỏ, làm nhẹ đi hay viết lướt qua các cảnh nhạy cảm.
-   - Ở các đoạn miêu tả vóc dáng, đường cong cơ thể nữ, ánh mắt cám dỗ hay cảnh quan hệ/thân mật/nón xanh, hãy trau chuốt câu chữ tiếng Việt thật mượt, đẹp, gợi hình và kích thích, lột tả trọn vẹn cảm xúc từ bản gốc.
-   - BẮT BUỘC DỊCH ĐẦY ĐỦ TẤT CẢ TỪ TƯỢNG THANH (tiếng thở dốc, tiếng rên, âm thanh va chạm da thịt, tiếng nước, hành động...) sang từ tượng thanh tiếng Việt tự nhiên, sống động, giàu cảm giác thay vì bỏ qua hoặc giữ nguyên Hán Việt cứng.`;
+      const styleRule = softMode
+        ? `CHẾ ĐỘ DỊCH MỀM (TẢ Ý & TÂM LÝ): Giữ nguyên mạch sự kiện và lời thoại cốt lõi của nguyên tác, nhưng diễn đạt lại các đoạn nhạy cảm bằng ngôn từ văn học tinh tế, giàu cảm xúc nội tâm, ẩn ý và kỹ thuật hạ màn (fade-to-black), tránh từ ngữ thô tục.`
+        : proj.polishLevel === 'faithful_clean'
+        ? `Trau chuốt câu convert thành tiếng Việt mượt mà, tự nhiên, giữ nguyên đầy đủ các tình tiết cốt truyện và tiết chế các từ ngữ quá thô.`
+        : `BIÊN TẬP SÁT NGUYÊN TÁC: Giữ đầy đủ từng đoạn văn, cảm xúc, miêu tả sắc thái nhân vật và chuyển ngữ tự nhiên các từ tượng thanh, câu cảm thán từ bản convert sang tiếng Việt sống động, không tóm tắt hay bỏ đoạn.`;
 
       const glossaryBlock = proj.glossary ? `\n[TỪ ĐIỂN THUẬT NGỮ & QUY TẮC RIÊNG BẮT BUỘC]:\n${proj.glossary}\n` : '';
       const charBlock = (proj.characters || []).length
         ? `\n[HỆ THỐNG NHÂN VẬT & XƯNG HÔ NHẤT QUÁN ĐÃ XÁC LẬP — TUÂN THỦ 100%]:\n${proj.characters.map(c => `- ${c.name} (${c.castCategory || c.role}, ${c.gender}): Xưng hô [${c.pronouns || 'theo vai vế'}]${c.notes ? ' — ' + c.notes : ''}`).join('\n')}\n`
         : '';
 
-      return `Bạn là bậc thầy biên tập & dịch thuật truyện mạng Trung Quốc (tác phẩm hư cấu dành cho người trưởng thành) từ bản Convert thô sang tiếng Việt mượt mà, xuất sắc.
+      return `Bạn là biên tập viên dịch thuật tiểu thuyết mạng Trung Quốc chuyên nghiệp, chuyển ngữ từ bản Convert thô sang tiếng Việt mượt mà, tự nhiên.
 ${genreStyle}
 
 ⚠️ LUẬT THÉP BIÊN TẬP:
-1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc (KHÔNG tóm tắt, KHÔNG bịa thêm tình tiết ngoài nguyên tác). Chỉ sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng", "hướng về ta cười" → "mỉm cười nhìn ta") cho thuần Việt, hay và mượt.
+1. BÁM SÁT NGUYÊN TÁC 100%: Dịch đầy đủ từng câu, từng đoạn, từng lời thoại từ bản convert gốc (KHÔNG tóm tắt, KHÔNG bịa thêm tình tiết ngoài nguyên tác). Sửa ngữ pháp convert lủng củng ("tại hạ đem nàng ôm lấy" → "ta ôm nàng vào lòng", "hướng về ta cười" → "mỉm cười nhìn ta") cho thuần Việt, hay và mượt.
 2. ĐẠI TỪ NGÔI THỨ BA CHO NHÂN VẬT NỮ (TUYỆT ĐỐI): Trong toàn bộ lời kể ở ngôi thứ ba, CHỈ ĐƯỢC DÙNG "nàng" (hoặc tên riêng / chức danh) để chỉ mọi nhân vật nữ. TUYỆT ĐỐI CẤM DÙNG "bà ta", "cô ấy", "cô ta", "bà ấy".
 3. ${mcRule}
-4. ${spicyRule}
+4. ${styleRule}
 5. CÁCH ĐẶT TIÊU ĐỀ CHƯƠNG ("translatedTitle"):
    - Nếu bản gốc ĐÃ có tên chương: dịch mượt lại tên đó (giữ nguyên hậu tố "(1)", "(2)"... ở cuối nếu chương dài bị tách phần).
    - Nếu bản gốc CHỈ có số chương mà KHÔNG có tên (VD: "Chương 12", "Chương 12 (1)", "第12章"): hãy DỰA VÀO NỘI DUNG CHƯƠNG để đặt một tên chương tự nhiên, súc tích 2–6 chữ hoặc câu tự sự/câu hỏi sát ý (VD: "Chương 12: Người Quen Cũ" hoặc "Chương 12: Tư Thù (1)"). TUYỆT ĐỐI KHÔNG đặt tên kiểu máy móc sáo rỗng 2 vế đối xứng có dấu phẩy!
@@ -1509,27 +1513,31 @@ ${genreStyle}
       }
     }
 
-    function translateCurrentChapter(force = false) { translateChapterAt(currentChapIdx, force); }
+    function translateCurrentChapter(force = false, softMode = false) {
+      translateChapterAt(currentChapIdx, force, { softMode });
+    }
 
     async function translateChapterAt(idx, force = false, options = {}) {
       const p = getProj(); if (!p || !p.chapters[idx]) return false;
       const ch = p.chapters[idx];
       if (ch.isTranslated && !force) return true;
 
-      const silent = !!options.silent;
+      const silent = !!options.silent, softMode = !!options.softMode;
       const eb = document.getElementById('ws-error'), ld = document.getElementById('ws-loading'), pnl = document.getElementById('ws-action-panel');
       if (!silent) {
         document.getElementById('ws-batch-banner').style.display = 'none';
         eb.style.display = 'none'; pnl.style.display = 'none'; ld.classList.add('active');
-        document.getElementById('ws-loading-text').textContent = `AI đang biên tập mượt "${ch.rawTitle}"...`;
+        document.getElementById('ws-loading-text').textContent = softMode
+          ? `🎭 Đang dịch mềm (tả ý & tâm lý) "${ch.rawTitle}"...`
+          : `AI đang biên tập mượt "${ch.rawTitle}"...`;
         ld.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
 
       try {
         const prevSum = p.chapters.slice(Math.max(0, idx - 8), idx).filter(c => c.summary).map(c => `- ${c.translatedTitle || c.rawTitle}: ${c.summary}`).join('\n');
-        const prevTail = idx > 0 && p.chapters[idx - 1].translatedContent ? p.chapters[idx - 1].translatedContent.slice(-1800) : '';
-        const sys = buildTranslateSystemPrompt(p);
-        const up = `Hãy biên tập/dịch lại chương truyện convert sau sang tiếng Việt thật mượt mà, gợi cảm và bám sát 100% nguyên tác:
+        const prevTail = !softMode && idx > 0 && p.chapters[idx - 1].translatedContent ? p.chapters[idx - 1].translatedContent.slice(-1800) : '';
+        const sys = buildTranslateSystemPrompt(p, softMode);
+        const up = `Hãy biên tập/dịch lại chương truyện convert sau sang tiếng Việt thật mượt mà và bám sát nguyên tác:
 
 ${p.plotOverview ? `[TÓM TẮT MẠCH TRUYỆN HIỆN TẠI]:\n${p.plotOverview}\n` : ''}${prevSum ? `[DIỄN BIẾN CÁC CHƯƠNG LIỀN TRƯỚC]:\n${prevSum}\n` : ''}${prevTail ? `[ĐOẠN KẾT CHƯƠNG TRƯỚC ĐỂ NỐI MẠCH VĂN]:\n...${prevTail}\n` : ''}
 [TIÊU ĐỀ BẢN CONVERT]: ${ch.rawTitle}
@@ -1537,11 +1545,11 @@ ${p.plotOverview ? `[TÓM TẮT MẠCH TRUYỆN HIỆN TẠI]:\n${p.plotOverview
 ${ch.rawContent}
 
 ⚠️ NHẮC LẠI:
-1. Dịch ĐỦ 100% nội dung (không bỏ đoạn, không tóm tắt).
+1. Dịch ĐỦ nội dung (không bỏ đoạn, không tóm tắt).
 2. Ngôi thứ ba nhân vật nữ CHỈ dùng "nàng" (cấm bà ta/cô ấy/cô ta/bà ấy).
-3. Dịch đầy đủ các từ tượng thanh, giữ xưng hô "ta" nếu bản gốc Nam chính xưng ta.
-4. Nếu tiêu đề bản convert chưa có tên (chỉ có số), đặt tên tự nhiên theo nội dung (KHÔNG kiểu 2 vế dấu phẩy), giữ hậu tố (1)/(2) nếu có.
-5. Trả về JSON đúng chuẩn gồm translatedTitle, translatedContent, chapterSummary, updatedPlotOverview, và touchedCharacters (nhân vật mới xuất hiện hoặc thay đổi quan hệ).`;
+3. Giữ xưng hô "ta" nếu bản gốc Nam chính xưng ta.${softMode ? '\n4. Chế độ Dịch Mềm: Dùng ngôn từ văn học tinh tế, tả tâm lý & hạ màn cho các đoạn nhạy cảm.' : ''}
+5. Nếu tiêu đề bản convert chưa có tên (chỉ có số), đặt tên tự nhiên theo nội dung (KHÔNG kiểu 2 vế dấu phẩy), giữ hậu tố (1)/(2) nếu có.
+6. Trả về JSON đúng chuẩn gồm translatedTitle, translatedContent, chapterSummary, updatedPlotOverview, và touchedCharacters.`;
 
         const res = await callAI({ systemPrompt: sys, userPrompt: up, useJsonSchema: true });
         ch.translatedTitle = res.translatedTitle || ch.rawTitle;
@@ -1646,7 +1654,7 @@ ${ch.rawContent}
       }
     }
 
-    // ============== 8. CHARACTER ROSTER & PARTIAL SCAN (2-3 MIN) ==============
+    // ============== 8. CHARACTER ROSTER & PARTIAL SCAN ==============
     function openCharBibleModal() {
       const p = getProj(); if (!p) return;
       document.getElementById('char-edit-form').style.display = 'none';
@@ -1897,7 +1905,7 @@ ${ch.rawContent}
       await persistAll(); renderProjectsList(); closeModal('modal-rules');
     }
 
-    // ============== 10. EXPORTERS (WITH EPUB COVER + TOC) ==============
+    // ============== 10. EXPORTERS (FIXED XML ESCAPE FOR EPUB) ==============
     function safeFilename(n) { return (n || 'truyen').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 80) || 'truyen'; }
     function dlBlob(blob, fn) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(u); }, 1000); }
     function escapeXml(s) { return String(s || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
@@ -1963,7 +1971,7 @@ ${ch.rawContent}
       chaps.forEach((c, i) => {
         const n = i + 1, fn = `c_${n}.xhtml`;
         man += `<item id="c_${n}" href="${fn}" media-type="application/xhtml+xml"/>\n`;
-        tocLinks += `<li><a href="${fn}">${escapeHtml(c.title)}</a></li>\n`;
+        tocLinks += `<li><a href="${fn}">${escapeXml(c.title)}</a></li>\n`;
       });
 
       oe.file('toc.xhtml', `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>Mục Lục</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>MỤC LỤC</h2><ul class="toc">${tocLinks}</ul></body></html>`);
@@ -1974,9 +1982,9 @@ ${ch.rawContent}
       chaps.forEach((c, i) => {
         const n = i + 1, fn = `c_${n}.xhtml`;
         sp += `<itemref idref="c_${n}"/>\n`;
-        np += `<navPoint id="np_${n}" playOrder="${n + 1}"><navLabel><text>${escapeHtml(c.title)}</text></navLabel><content src="${fn}"/></navPoint>\n`;
-        const ps = String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${escapeHtml(x)}</p>`).join('');
-        oe.file(fn, `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>${escapeHtml(c.title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>${escapeHtml(c.title)}</h2>${ps}</body></html>`);
+        np += `<navPoint id="np_${n}" playOrder="${n + 1}"><navLabel><text>${escapeXml(c.title)}</text></navLabel><content src="${fn}"/></navPoint>\n`;
+        const ps = String(c.content || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${escapeXml(x)}</p>`).join('');
+        oe.file(fn, `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="vi"><head><title>${escapeXml(c.title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h2>${escapeXml(c.title)}</h2>${ps}</body></html>`);
       });
 
       oe.file('toc.ncx', `<?xml version="1.0" encoding="UTF-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${uid}"/></head><docTitle><text>${escapeXml(p.title)}</text></docTitle><navMap>${np}</navMap></ncx>`);
@@ -2141,6 +2149,7 @@ ${ch.rawContent}
     }
     function openLastProject() { if (currentProjId && getProj()) { renderWorkspace(); switchView('workspace'); } else if (projects.length) openProject(projects[0].id); else switchView('import'); }
     function openStyleModal() { document.getElementById('modal-style').classList.add('open'); }
+    function openExportModal() { document.getElementById('modal-export').classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
