@@ -286,9 +286,10 @@
         <div>
           <label>Giới hạn từ / phần (tách chương dài)</label>
           <select id="imp-max-words">
-            <option value="3800" selected>3.000 – 4.000 từ / phần (Khuyên dùng)</option>
-            <option value="2500">~2.500 từ / phần (Nhẹ token)</option>
-            <option value="5000">~5.000 từ / phần (Ít tách)</option>
+            <option value="8000" selected>8.000 chữ / chương (Dưới 8.000 giữ nguyên, trên tự chia đều)</option>
+            <option value="5000">5.000 chữ / chương</option>
+            <option value="3800">3.800 chữ / chương (Khuyên dùng DeepSeek / Colab)</option>
+            <option value="2500">2.500 chữ / chương (Nhẹ token)</option>
           </select>
         </div>
       </div>
@@ -680,7 +681,7 @@
   <script>
     const DEFAULT_CLOUD_DB_URL = "https://truyencuatoi-a7a8a-default-rtdb.asia-southeast1.firebasedatabase.app";
     const MAX_API_KEYS = 10;
-    const FETCH_TIMEOUT_MS = 180000;
+    const FETCH_TIMEOUT_MS = 300000;
 
     if (typeof pdfjsLib !== 'undefined') {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1174,7 +1175,7 @@
         }
 
         const finalChaps = [];
-        if (sections.length >= 2 || (sections.length === 1 && countWords(sections[0].rawContent) <= maxWordsPerPart + 800)) {
+        if (sections.length >= 2 || (sections.length === 1 && curTitle)) {
           sections.forEach(sec => {
             if (!sec.rawContent.trim()) return;
             chunkByWordLimit(sec.rawTitle, sec.rawContent, maxWordsPerPart).forEach(x => finalChaps.push(x));
@@ -1184,10 +1185,13 @@
       }
 
       const paras = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const totAll = countWords(clean);
+      const targetParts = Math.max(1, Math.ceil(totAll / maxWordsPerPart));
+      const balancedLimit = Math.ceil(totAll / targetParts);
       const chunks = []; let buf = [], curW = 0;
       paras.forEach(p => {
         const pw = countWords(p);
-        if (buf.length && curW + pw > maxWordsPerPart) {
+        if (buf.length && curW + pw > balancedLimit && chunks.length < targetParts - 1) {
           chunks.push({ rawTitle: `Chương ${baseChapCount + chunks.length + 1}`, rawContent: buf.join('\n\n') });
           buf = [p]; curW = pw;
         } else { buf.push(p); curW += pw; }
