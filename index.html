@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Huyền Dịch AI v1.4.1 - Gemini Helium & Đồng Bộ Cloud</title>
+  <title>Huyền Dịch AI v1.4.2 - Gemini Helium & Đồng Bộ Cloud</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -162,7 +162,7 @@
     <div class="auth-card">
       <div class="auth-logo">
         <div class="emoji">📖</div>
-        <h2>Huyền Dịch AI v1.4.1</h2>
+        <h2>Huyền Dịch AI v1.4.2</h2>
         <div class="text-muted">Gemini Helium • Đăng nhập để đồng bộ các bộ truyện dịch trên mọi máy</div>
       </div>
       <div class="auth-tabs">
@@ -236,7 +236,7 @@
     <div class="card">
       <div class="card-title">📥 Nạp File Convert / Raw Trung (TXT, DOCX, EPUB, MOBI, PDF)</div>
       <p class="text-muted" style="margin-top:0; line-height:1.5;">
-        Hỗ trợ file truyện rất dài (chương dưới 8.000 chữ giữ nguyên; chương trên 8.000 chữ tự chia đều thành các phần <code>(1)</code>, <code>(2)</code>... VD: 12.000 chữ → 2 × 6.000, 14.000 chữ → 2 × 7.000). Nếu có nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
+        Hỗ trợ file truyện rất dài (chương dưới <b>10.000 chữ</b> giữ nguyên; chương trên <b>10.000 chữ</b> tự chia đều thành các phần <code>(1)</code>, <code>(2)</code>... VD: 14.000 chữ → 2 × 7.000, 18.000 chữ → 2 × 9.000). Nếu có nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
       </p>
 
       <label style="margin-top:4px;">Chế độ nạp</label>
@@ -278,16 +278,16 @@
       <div class="grid-2">
         <div>
           <label>Cách tách chương</label>
-          <select id="imp-split-mode">
+          <select id="imp-split-mode" onchange="updateImportPreviewStatus()">
             <option value="auto_heading" selected>Nhận diện tiêu đề (Chương X / 第X章)</option>
             <option value="chunk_words">Chia đều (nếu không có tiêu đề)</option>
           </select>
         </div>
         <div>
           <label>Giới hạn chữ / chương (tách chương dài)</label>
-          <select id="imp-max-words">
-            <option value="8000" selected>8.000 chữ / chương (Dưới 8.000 giữ nguyên, trên tự chia đều)</option>
-            <option value="10000">10.000 chữ / chương (Rất ít tách)</option>
+          <select id="imp-max-words" onchange="updateImportPreviewStatus()">
+            <option value="10000" selected>10.000 chữ / chương (Dưới 10.000 giữ nguyên, trên tự chia đều)</option>
+            <option value="8000">8.000 chữ / chương</option>
             <option value="5000">5.000 chữ / chương</option>
             <option value="3800">3.800 chữ / chương (Khuyên dùng DeepSeek / Colab)</option>
             <option value="0">Không tự chia chương (Giữ nguyên 100% theo tiêu đề gốc)</option>
@@ -682,7 +682,8 @@
   <script>
     const DEFAULT_CLOUD_DB_URL = "https://truyencuatoi-a7a8a-default-rtdb.asia-southeast1.firebasedatabase.app";
     const MAX_API_KEYS = 10;
-    const FETCH_TIMEOUT_MS = 300000;
+    const FETCH_TIMEOUT_MS = 360000;
+    const DEFAULT_MAX_WORDS = 10000;
 
     if (typeof pdfjsLib !== 'undefined') {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1137,7 +1138,13 @@
       e.target.value = '';
     }
 
-    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0, maxWordsPerPart = 8000) {
+    function getSelectedMaxWords() {
+      const raw = document.getElementById('imp-max-words')?.value;
+      if (raw === '0') return Infinity;
+      return Number(raw) || DEFAULT_MAX_WORDS;
+    }
+
+    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0, maxWordsPerPart = DEFAULT_MAX_WORDS) {
       const clean = String(rawText || '').replace(/\r/g, '').trim();
       if (!clean) return [];
 
@@ -1190,7 +1197,7 @@
       }
 
       const paras = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
-      const effLimit = (maxWordsPerPart && isFinite(maxWordsPerPart)) ? maxWordsPerPart : 8000;
+      const effLimit = (maxWordsPerPart && isFinite(maxWordsPerPart)) ? maxWordsPerPart : DEFAULT_MAX_WORDS;
       const totAll = countWords(clean);
       const targetParts = Math.max(1, Math.ceil(totAll / effLimit));
       const balancedLimit = Math.ceil(totAll / targetParts);
@@ -1217,17 +1224,27 @@
       const isNew = document.getElementById('imp-target-project').value === 'new';
       document.getElementById('imp-new-fields').style.display = isNew ? 'block' : 'none';
     }
+    function updateImportPreviewStatus() {
+      const st = document.getElementById('imp-file-status');
+      if (!st || !importedFileTexts.length) return;
+      const combined = importedFileTexts.map(x => x.text).join('\n\n');
+      const totalWords = countWords(combined);
+      const splitMode = document.getElementById('imp-split-mode').value;
+      const maxWords = getSelectedMaxWords();
+      const previewChaps = splitRawTextIntoChapters(combined, splitMode, 0, maxWords);
+      const limitLabel = isFinite(maxWords) ? `${maxWords.toLocaleString('vi-VN')} chữ/chương` : 'không giới hạn';
+      st.innerHTML = `✅ Đã nạp <b>${importedFileTexts.length} file</b> (~<b>${totalWords.toLocaleString('vi-VN')} chữ</b>) → dự kiến <b>${previewChaps.length} chương</b> (${limitLabel}). Bấm nút vàng bên dưới để nạp!`;
+    }
     async function handleImportFiles(e) {
       const files = Array.from(e.target.files || []), st = document.getElementById('imp-file-status');
       if (!files.length) return;
       importedFileTexts = [];
-      let totalWords = 0;
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         st.textContent = `⏳ Đang đọc file ${i + 1}/${files.length}: ${f.name}...`;
         try {
           const txt = await extractAnyFileText(f, (msg) => { st.textContent = msg; });
-          if (txt.trim()) { importedFileTexts.push({ name: f.name, text: txt.trim() }); totalWords += countWords(txt); }
+          if (txt.trim()) importedFileTexts.push({ name: f.name, text: txt.trim() });
         } catch (err) {
           st.innerHTML = `<span style="color:#fca5a5;">❌ Lỗi đọc "${escapeHtml(f.name)}": ${escapeHtml(err.message)}</span>`;
           e.target.value = ''; return;
@@ -1236,7 +1253,7 @@
       if (!document.getElementById('imp-title').value.trim() && files[0]) {
         document.getElementById('imp-title').value = files[0].name.replace(/\.[^.]+$/, '');
       }
-      st.innerHTML = `✅ Đã nạp <b>${importedFileTexts.length} file</b> (~<b>${totalWords.toLocaleString('vi-VN')} chữ</b>). Bấm nút vàng bên dưới để tách chương!`;
+      updateImportPreviewStatus();
       e.target.value = '';
     }
 
@@ -1248,8 +1265,7 @@
 
       const targetVal = document.getElementById('imp-target-project').value;
       const splitMode = document.getElementById('imp-split-mode').value;
-      const maxWordsRaw = document.getElementById('imp-max-words').value;
-      const maxWords = maxWordsRaw === '0' ? Infinity : (Number(maxWordsRaw) || 8000);
+      const maxWords = getSelectedMaxWords();
 
       if (targetVal === 'new') {
         const title = document.getElementById('imp-title').value.trim() || 'Truyện Convert Mới';
@@ -1983,9 +1999,9 @@ ${ch.rawContent}
           const w = countWords(txt);
           if (wordLimit > 0 && scannedChaps > 0 && scannedWords + w > wordLimit) break;
           scannedWords += w; scannedChaps++;
-          const snip = txt.length > 8000 ? `${txt.slice(0, 4000)}\n...\n${txt.slice(-4000)}` : txt;
+          const snip = txt.length > 20000 ? `${txt.slice(0, 10000)}\n...\n${txt.slice(-10000)}` : txt;
           const entry = `[Ch.${i + 1}: ${c.translatedTitle || c.rawTitle}]\n${snip}`;
-          if (cur.length && len + entry.length > 22000) { batches.push(cur); cur = [entry]; len = entry.length; }
+          if (cur.length && len + entry.length > 45000) { batches.push(cur); cur = [entry]; len = entry.length; }
           else { cur.push(entry); len += entry.length; }
         }
         if (cur.length) batches.push(cur);
