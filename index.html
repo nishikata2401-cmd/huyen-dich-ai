@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Huyền Dịch AI v1.4 - Gemini Helium & Đồng Bộ Cloud</title>
+  <title>Huyền Dịch AI v1.4.1 - Gemini Helium & Đồng Bộ Cloud</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -162,7 +162,7 @@
     <div class="auth-card">
       <div class="auth-logo">
         <div class="emoji">📖</div>
-        <h2>Huyền Dịch AI v1.4</h2>
+        <h2>Huyền Dịch AI v1.4.1</h2>
         <div class="text-muted">Gemini Helium • Đăng nhập để đồng bộ các bộ truyện dịch trên mọi máy</div>
       </div>
       <div class="auth-tabs">
@@ -236,7 +236,7 @@
     <div class="card">
       <div class="card-title">📥 Nạp File Convert / Raw Trung (TXT, DOCX, EPUB, MOBI, PDF)</div>
       <p class="text-muted" style="margin-top:0; line-height:1.5;">
-        Hỗ trợ file truyện rất dài (tự tách chương dài trên 3.000–4.000 từ/chữ thành phần <code>(1)</code>, <code>(2)</code>...). Nếu tách nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
+        Hỗ trợ file truyện rất dài (chương dưới 8.000 chữ giữ nguyên; chương trên 8.000 chữ tự chia đều thành các phần <code>(1)</code>, <code>(2)</code>... VD: 12.000 chữ → 2 × 6.000, 14.000 chữ → 2 × 7.000). Nếu có nhiều file phần 1, phần 2..., bạn chọn <b>Nạp nối vào dự án cũ</b> để dùng chung 1 bảng Nhân vật & Xưng hô!
       </p>
 
       <label style="margin-top:4px;">Chế độ nạp</label>
@@ -284,12 +284,13 @@
           </select>
         </div>
         <div>
-          <label>Giới hạn từ / phần (tách chương dài)</label>
+          <label>Giới hạn chữ / chương (tách chương dài)</label>
           <select id="imp-max-words">
             <option value="8000" selected>8.000 chữ / chương (Dưới 8.000 giữ nguyên, trên tự chia đều)</option>
+            <option value="10000">10.000 chữ / chương (Rất ít tách)</option>
             <option value="5000">5.000 chữ / chương</option>
             <option value="3800">3.800 chữ / chương (Khuyên dùng DeepSeek / Colab)</option>
-            <option value="2500">2.500 chữ / chương (Nhẹ token)</option>
+            <option value="0">Không tự chia chương (Giữ nguyên 100% theo tiêu đề gốc)</option>
           </select>
         </div>
       </div>
@@ -1096,7 +1097,9 @@
       if (ext === 'epub') {
         if (typeof JSZip === 'undefined') throw new Error('Cần mạng tải JSZip đọc .epub!');
         const zip = await JSZip.loadAsync(file);
-        const hf = Object.keys(zip.files).filter(k => /\.(xhtml|html|htm)$/i.test(k) && !zip.files[k].dir).sort();
+        const hf = Object.keys(zip.files)
+          .filter(k => /\.(xhtml|html|htm)$/i.test(k) && !zip.files[k].dir)
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
         const parts = [];
         for (let i = 0; i < hf.length; i++) {
           if (onProgress && i % 20 === 0) onProgress(`⏳ Đang đọc EPUB "${file.name}": phần ${i + 1}/${hf.length}...`);
@@ -1134,13 +1137,15 @@
       e.target.value = '';
     }
 
-    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0, maxWordsPerPart = 3800) {
+    function splitRawTextIntoChapters(rawText, splitMode = 'auto_heading', baseChapCount = 0, maxWordsPerPart = 8000) {
       const clean = String(rawText || '').replace(/\r/g, '').trim();
       if (!clean) return [];
 
       const chunkByWordLimit = (titlePrefix, bodyText, limitWords) => {
         const totWords = countWords(bodyText);
-        if (totWords <= limitWords) return [{ rawTitle: titlePrefix, rawContent: bodyText }];
+        if (!limitWords || !isFinite(limitWords) || totWords <= limitWords) {
+          return [{ rawTitle: titlePrefix, rawContent: bodyText }];
+        }
         const targetParts = Math.ceil(totWords / limitWords);
         const balancedLimit = Math.ceil(totWords / targetParts);
         const paras = bodyText.split(/\n+/).map(p => p.trim()).filter(Boolean);
@@ -1157,7 +1162,7 @@
       };
 
       if (splitMode === 'auto_heading') {
-        const headingRx = /^(?:(?:chương|ch\.)\s*\d+.*|hồi\s*\d+.*|chapter\s*\d+.*|第\s*[0-9零一二三四五六七八九十百千万两]+\s*[章回节卷].*)$/im;
+        const headingRx = /^(?:(?:quyển\s*\d+\s*[-–:|]\s*)?(?:chương|ch\.)\s*\d+.*|hồi\s*\d+.*|chapter\s*\d+.*|第\s*[0-9零一二三四五六七八九十百千万两]+\s*[章回节卷].*)$/im;
         const lines = clean.split('\n');
         const sections = [];
         let curTitle = '', curBody = [];
@@ -1185,8 +1190,9 @@
       }
 
       const paras = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const effLimit = (maxWordsPerPart && isFinite(maxWordsPerPart)) ? maxWordsPerPart : 8000;
       const totAll = countWords(clean);
-      const targetParts = Math.max(1, Math.ceil(totAll / maxWordsPerPart));
+      const targetParts = Math.max(1, Math.ceil(totAll / effLimit));
       const balancedLimit = Math.ceil(totAll / targetParts);
       const chunks = []; let buf = [], curW = 0;
       paras.forEach(p => {
@@ -1242,7 +1248,8 @@
 
       const targetVal = document.getElementById('imp-target-project').value;
       const splitMode = document.getElementById('imp-split-mode').value;
-      const maxWords = Number(document.getElementById('imp-max-words').value || 3800);
+      const maxWordsRaw = document.getElementById('imp-max-words').value;
+      const maxWords = maxWordsRaw === '0' ? Infinity : (Number(maxWordsRaw) || 8000);
 
       if (targetVal === 'new') {
         const title = document.getElementById('imp-title').value.trim() || 'Truyện Convert Mới';
@@ -1346,7 +1353,6 @@
       if (fb !== -1 && lb > fb) {
         const sub = s.slice(fb, lb + 1);
         try { return JSON.parse(sub); } catch (_) {}
-        // Fallback: escape literal newlines inside JSON string literals
         try {
           let fixed = '', inStr = false, esc = false;
           for (let i = 0; i < sub.length; i++) {
@@ -1512,7 +1518,7 @@
             lastErr = err;
             if (err.isModelError && mIdx < chain.length - 1) {
               flashAutoSave(`⚠️ ${curModel} không khả dụng → chuyển ${chain[mIdx + 1]}`);
-              break; // Skip remaining keys for unavailable model, jump straight to next fallback model
+              break;
             }
             if (!err.isRotatable) throw err;
             await new Promise(r => setTimeout(r, 1200));
@@ -2494,3 +2500,4 @@ ${ch.rawContent}
   </script>
 </body>
 </html>
+
